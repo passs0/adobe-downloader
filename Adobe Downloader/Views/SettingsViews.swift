@@ -19,7 +19,7 @@ private enum AboutViewConstants {
     static let formPadding: CGFloat = 8
 
     static let links: [(title: String, url: String)] = [
-        ("GitHub: passs0/Adobe-Downloader", "https://github.com/passs0/Adobe-Downloader"),
+        ("GitHub: passs0/adobe-downloader", "https://github.com/passs0/adobe-downloader"),
         ("Upstream: X1a0He/Adobe-Downloader", "https://github.com/X1a0He/Adobe-Downloader"),
     ]
 }

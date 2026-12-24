@@ -9,7 +9,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/passs0/Adobe-Downloader/releases/latest"><img src="https://img.shields.io/github/v/release/passs0/Adobe-Downloader?label=Latest%20Release&color=007AFF" alt="Latest Release" /></a>
+  <a href="https://github.com/passs0/adobe-downloader/releases/latest"><img src="https://img.shields.io/github/v/release/passs0/adobe-downloader?label=Latest%20Release&color=007AFF" alt="Latest Release" /></a>
   <img src="https://img.shields.io/badge/macOS-13.0%2B%20%7C%20Apple%20Silicon-black?logo=apple" alt="macOS 13.0+" />
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-GPL--3.0-green" alt="GPL-3.0 License" /></a>
 </p>
@@ -30,11 +30,11 @@
 
 ## Install
 
-Download **`Adobe-Downloader-v3.3.2.dmg`** from [Releases](https://github.com/passs0/Adobe-Downloader/releases/latest) and drag `Adobe Downloader.app` to `/Applications`.
+Download **`Adobe-Downloader-v3.3.2.dmg`** from [Releases](https://github.com/passs0/adobe-downloader/releases/latest) and drag `Adobe Downloader.app` to `/Applications`.
 
 Or build from source:
 ```zsh
-git clone https://github.com/passs0/Adobe-Downloader.git && cd Adobe-Downloader
+git clone https://github.com/passs0/adobe-downloader.git && cd adobe-downloader
 xcodebuild -project "Adobe Downloader.xcodeproj" -scheme "Adobe Downloader" -configuration Release build
 ```
 

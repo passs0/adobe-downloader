@@ -11,7 +11,7 @@ import SwiftUI
 final class AppUpdateChecker: ObservableObject {
     static let shared = AppUpdateChecker()
 
-    static let repo = "passs0/Adobe-Downloader"
+    static let repo = "passs0/adobe-downloader"
     static let appName = "Adobe Downloader"
     static let autoCheckKey = "automaticallyChecksForUpdates"
 
