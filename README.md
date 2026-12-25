@@ -10,7 +10,7 @@
 
 <p align="center">
   <a href="https://github.com/passs0/adobe-downloader/releases/latest"><img src="https://img.shields.io/github/v/release/passs0/adobe-downloader?label=Latest%20Release&color=007AFF" alt="Latest Release" /></a>
-  <img src="https://img.shields.io/badge/macOS-13.0%2B%20%7C%20Apple%20Silicon-black?logo=apple" alt="macOS 13.0+" />
+  <img src="https://img.shields.io/badge/macOS-13.0%2B%20%7C%20Universal-black?logo=apple" alt="macOS 13.0+ | Universal" />
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-GPL--3.0-green" alt="GPL-3.0 License" /></a>
 </p>
 
@@ -22,11 +22,11 @@
 
 ## What it does
 
-- **Official Adobe catalog:** Browse and download official Adobe Creative Cloud apps, versions, and language packs across API v4, v5, and v6.
-- **Concurrent downloads & resume:** Download multiple products in parallel with pause, resume, integrity verification, and persistent task history.
-- **Native HDPIM installer & rollback:** Install, update, and uninstall packages directly with automatic rollback and orphaned rollback artifact cleanup.
-- **Single-prompt administrator fallback:** Runs privileged installs and cleanups via a session-scoped administrator prompt on ad-hoc builds without requiring background daemon registration.
-- **Streamlined permissions:** No Full Disk Access probing, no `/etc/hosts` edits, and native macOS window chrome.
+- **Official Adobe catalog:** Browse and download official Adobe Creative Cloud apps, versions, and language packs across catalog feeds v4, v5, and v6 for Apple Silicon and Intel Macs.
+- **Concurrent downloads and resume:** Download multiple products in parallel with pause, resume, hash verification, filtering, and persistent task history.
+- **Direct installation and rollback:** Install, update, and uninstall Adobe packages directly without Creative Cloud Desktop, with automatic rollback and cleanup of leftover rollback files.
+- **Session-scoped administrator fallback:** Run privileged installs and cleanups with a single administrator prompt on ad-hoc builds, or via the background helper when signed.
+- **Cleanup tools and native updates:** Remove leftover Adobe apps, services, caches, and preferences in Settings (`⌘,`), and check for app updates directly from GitHub Releases.
 
 ## Install
 
@@ -35,14 +35,15 @@ Download **`adobe-downloader-v3.3.2.dmg`** from [Releases](https://github.com/pa
 Or build from source:
 ```zsh
 git clone https://github.com/passs0/adobe-downloader.git && cd adobe-downloader
-xcodebuild -project "Adobe Downloader.xcodeproj" -scheme "Adobe Downloader" -configuration Release build
+xcodebuild -project "Adobe Downloader.xcodeproj" -scheme "Adobe Downloader" -configuration Release \
+  CODE_SIGN_IDENTITY="-" CODE_SIGNING_REQUIRED=NO CODE_SIGNING_ALLOWED=NO DEVELOPMENT_TEAM="" build
 ```
 
 ## Credits
 
 Upstream project by [X1a0He/Adobe-Downloader](https://github.com/X1a0He/Adobe-Downloader).
 
-Built with [Google Antigravity](https://antigravity.google) — English localization, HDPIM rollback & stale-state fixes, macOS HIG refresh, administrator fallback, and GitHub Actions packaging on top of upstream Adobe-Downloader, steered and tested by hand.
+Built with [Google Antigravity](https://antigravity.google) — English interface, installer rollback and stale-state fixes, macOS HIG refresh, administrator fallback, GitHub Releases updater, and GitHub Actions packaging on top of upstream Adobe-Downloader, steered and tested by hand.
 
 ## License
 
