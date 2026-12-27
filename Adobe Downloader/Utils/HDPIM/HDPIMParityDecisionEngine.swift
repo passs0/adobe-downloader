@@ -1083,7 +1083,7 @@ final class HDPIMParityDecisionEngine {
         if !evaluateCondition(packageDecision.parsedPackage.condition, context: hostContext) {
             return HDPIMHostValidationSnapshot(
                 isInstallable: false,
-                reason: AppLocalized("Condition 不满足当前机器")
+                reason: "Condition is not satisfied on this machine"
             )
         }
 
@@ -1253,7 +1253,7 @@ final class HDPIMParityDecisionEngine {
         ) {
             return HDPIMHostValidationSnapshot(
                 isInstallable: false,
-                reason: AppLocalized("模块配置不适用")
+                reason: "Module configuration does not apply"
             )
         }
 
@@ -1274,7 +1274,7 @@ final class HDPIMParityDecisionEngine {
         if !evaluateCondition(package.parsed.condition, context: context) {
             return HDPIMHostValidationSnapshot(
                 isInstallable: false,
-                reason: AppLocalized("Condition 不满足目标架构")
+                reason: "Condition is not satisfied for the target architecture"
             )
         }
 
@@ -1442,7 +1442,7 @@ final class HDPIMParityDecisionEngine {
                 var officialFilterReasons: [String] = []
 
                 if !passesModuleSelection {
-                    officialFilterReasons.append(AppLocalized("模块配置不匹配"))
+                    officialFilterReasons.append("Module configuration mismatch")
                 }
 
                 if !evaluatePackageCompatibility(
@@ -1450,11 +1450,11 @@ final class HDPIMParityDecisionEngine {
                     propertyTable: hostPropertyTable,
                     targetArchitecture: targetArchitecture
                 ) {
-                    officialFilterReasons.append(AppLocalized("兼容性校验失败"))
+                    officialFilterReasons.append("Compatibility check failed")
                 }
 
                 if !evaluateCondition(parsedPackage.condition, context: targetContext) {
-                    officialFilterReasons.append(AppLocalized("Condition 不满足"))
+                    officialFilterReasons.append("Condition is not satisfied")
                 }
 
                 let isOfficiallyEligible = officialFilterReasons.isEmpty

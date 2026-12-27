@@ -1,14 +1,12 @@
 import SwiftUI
 
 struct TipsSheetView: View {
-    @StorageValue(\.interfaceLanguage) private var interfaceLanguage
     @ObservedObject private var storage = StorageData.shared
     @EnvironmentObject private var networkManager: NetworkManager
     @Binding var showTipsSheet: Bool
     @Binding var showLanguagePicker: Bool
 
     var body: some View {
-        let _ = interfaceLanguage
         VStack(spacing: 0) {
             VStack(spacing: 6) {
                 Text("Welcome to Adobe Downloader")

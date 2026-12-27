@@ -19,42 +19,42 @@ enum HelperServiceState: Equatable {
 
     var title: String {
         switch self {
-        case .checking: return AppLocalized("正在检查")
-        case .notRegistered: return AppLocalized("尚未注册")
-        case .requiresApproval: return AppLocalized("等待后台运行授权")
-        case .enabled: return AppLocalized("已连接")
-        case .notFound: return AppLocalized("系统未找到服务")
-        case .invalidBundle: return AppLocalized("Helper 文件或路径异常")
-        case .invalidSignature: return AppLocalized("签名校验失败")
-        case .registrationFailed: return AppLocalized("注册失败")
-        case .connectionFailed: return AppLocalized("已授权，连接失败")
-        case .legacyDetected: return AppLocalized("需要迁移旧版 Helper")
+        case .checking: return "Checking"
+        case .notRegistered: return "Not registered"
+        case .requiresApproval: return "Background approval required"
+        case .enabled: return "Connected"
+        case .notFound: return "Service not found"
+        case .invalidBundle: return "Helper files or path are invalid"
+        case .invalidSignature: return "Signature verification failed"
+        case .registrationFailed: return "Registration failed"
+        case .connectionFailed: return "Approved, but disconnected"
+        case .legacyDetected: return "Legacy Helper migration required"
         case .adminFallback: return "Administrator Prompt Fallback"
         }
     }
 
     var guidance: String {
         switch self {
-        case .checking: return AppLocalized("正在读取系统授权状态并检查连接。")
-        case .notRegistered: return AppLocalized("点击启用 Helper，向系统注册安装所需的后台服务。")
+        case .checking: return "Checking system approval and the Helper connection."
+        case .notRegistered: return "Click Enable Helper to register the background service needed for installation."
         case .requiresApproval: return Self.approvalGuidance
-        case .enabled: return AppLocalized("Helper 已通过连接检查，可以执行安装和卸载操作。")
+        case .enabled: return "The Helper connection is verified and ready for installation and uninstallation."
         case .notFound, .invalidBundle:
-            return AppLocalized("应用内的 Helper 或服务配置不可用。请重新下载完整的 Adobe Downloader；不要单独移动 Helper。")
+            return "The bundled Helper or its service configuration is unavailable. Download a complete copy of Adobe Downloader; do not move the Helper separately."
         case .invalidSignature:
-            return AppLocalized("系统无法验证 App 或 Helper 的签名。请使用完整且签名有效的发布版本；打开后台开关不能修复签名问题。")
+            return "macOS cannot verify the app or Helper signature. Use a complete, properly signed release. Enabling background activity cannot fix a signature problem."
         case .registrationFailed:
-            return AppLocalized("系统未能完成注册，后台列表中可能不会出现条目。请复制诊断信息，按具体错误处理后重试。")
+            return "Registration did not complete, so the app may be absent from the background list. Copy the diagnostics and address the reported error before retrying."
         case .connectionFailed:
-            return AppLocalized("后台运行已获授权，但 Helper 没有正常响应。请先重新连接；仍失败时可重新注册服务。")
+            return "Background activity is approved, but the Helper did not respond correctly. Try reconnecting first; if that fails, reregister the service."
         case .legacyDetected:
-            return AppLocalized("检测到旧版系统服务。迁移会停止旧服务并备份旧文件，然后注册当前 App 内的 Helper。")
+            return "A legacy system service was found. Migration stops it, backs up its files, and registers the Helper in the current app."
         case .adminFallback:
             return "Ad-hoc signed build: privileged operations will prompt for administrator authorization when needed instead of registering a background daemon."
         }
     }
 
     static var approvalGuidance: String {
-        AppLocalized("打开系统设置 → 通用 → 登录项与扩展，在“允许在后台运行”或“后台 App 活动”中允许 Adobe Downloader。这里不是上方的“登录时打开”列表；返回 App 后会自动检查。")
+        "Open System Settings → General → Login Items & Extensions. Allow Adobe Downloader under Allow in the Background or Background App Activity, not the Open at Login list above. Status is checked automatically when you return to the app."
     }
 }

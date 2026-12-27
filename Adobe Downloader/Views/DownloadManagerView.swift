@@ -7,7 +7,6 @@
 import SwiftUI
 
 struct DownloadManagerView: View {
-    @StorageValue(\.interfaceLanguage) private var interfaceLanguage
     @Environment(\.dismiss) private var dismiss
 
     @ObservedObject private var networkManager = globalNetworkManager
@@ -24,12 +23,12 @@ struct DownloadManagerView: View {
 
         var label: String {
             switch self {
-            case .addTime:   return AppLocalized("按添加时间")
-            case .name:      return AppLocalized("按名称")
-            case .status:    return AppLocalized("按状态")
-            case .size:      return AppLocalized("按大小")
-            case .progress:  return AppLocalized("按进度")
-            case .remaining: return AppLocalized("按剩余时间")
+            case .addTime:   return "Sort by added time"
+            case .name:      return "Sort by name"
+            case .status:    return "Sort by status"
+            case .size:      return "By size"
+            case .progress:  return "By progress"
+            case .remaining: return "By remaining time"
             }
         }
 
@@ -52,12 +51,12 @@ struct DownloadManagerView: View {
 
         var title: String {
             switch self {
-            case .downloading: return AppLocalized("下载中")
-            case .waiting:     return AppLocalized("等待中")
-            case .paused:      return AppLocalized("已暂停")
-            case .retrying:    return AppLocalized("重试中")
-            case .completed:   return AppLocalized("已完成")
-            case .failed:      return AppLocalized("失败")
+            case .downloading: return "Downloading"
+            case .waiting:     return "Waiting"
+            case .paused:      return "Paused"
+            case .retrying:    return "Retrying"
+            case .completed:   return "Completed"
+            case .failed:      return "Failed"
             }
         }
 
@@ -85,7 +84,6 @@ struct DownloadManagerView: View {
     }
 
     var body: some View {
-        let _ = interfaceLanguage
         VStack(spacing: 0) {
             DownloadManagerHeaderView(
                 sortOrder: $sortOrder,
@@ -146,14 +144,14 @@ struct DownloadManagerView: View {
             idealHeight: 620,
             maxHeight: 900
         )
-        .alert(AppLocalized("确认删除"), isPresented: $showClearConfirmation) {
-            Button(AppLocalized("取消"), role: .cancel) { }
-            Button(AppLocalized("确认"), role: .destructive) { clearFinishedTasks() }
+        .alert("Confirm Delete", isPresented: $showClearConfirmation) {
+            Button("Cancel", role: .cancel) { }
+            Button("Confirm", role: .destructive) { clearFinishedTasks() }
         } message: {
             if StorageData.shared.deleteCompletedTasksWithFiles {
-                Text(AppLocalized("Are you sure you want to delete all completed and failed download tasks?\n\n• All tasks: Task records and local files will be deleted"))
+                Text("Are you sure you want to delete all completed and failed download tasks?\n\n• All tasks: Task records and local files will be deleted")
             } else {
-                Text(AppLocalized("Are you sure you want to delete all completed and failed download tasks?\n\n• All tasks: Only task records will be deleted; local files will be kept"))
+                Text("Are you sure you want to delete all completed and failed download tasks?\n\n• All tasks: Only task records will be deleted; local files will be kept")
             }
         }
     }
@@ -352,7 +350,6 @@ struct DownloadManagerView: View {
 }
 
 private struct DownloadManagerHeaderView: View {
-    @StorageValue(\.interfaceLanguage) private var interfaceLanguage
     @Binding var sortOrder: DownloadManagerView.SortOrder
     let canPauseAll: Bool
     let canResumeAll: Bool
@@ -363,10 +360,9 @@ private struct DownloadManagerHeaderView: View {
     let onClose: () -> Void
 
     var body: some View {
-        let _ = interfaceLanguage
         VStack(spacing: 0) {
             HStack(spacing: 10) {
-                Text(AppLocalized("下载管理"))
+                Text("Downloads")
                     .font(.system(size: 20, weight: .bold))
                     .foregroundColor(.primary)
 
@@ -375,14 +371,14 @@ private struct DownloadManagerHeaderView: View {
                 sortMenu
 
                 batchButton(
-                    label: AppLocalized("全部暂停"),
+                    label: "Pause All",
                     icon: "pause.fill",
                     color: .orange,
                     enabled: canPauseAll,
                     action: onPauseAll
                 )
                 batchButton(
-                    label: AppLocalized("全部继续"),
+                    label: "Resume All",
                     icon: "play.fill",
                     color: .blue,
                     enabled: canResumeAll,
@@ -455,7 +451,6 @@ private struct DownloadManagerHeaderView: View {
 }
 
 private struct DownloadManagerStatsBar: View {
-    @StorageValue(\.interfaceLanguage) private var interfaceLanguage
     let tasks: [NewDownloadTask]
 
     private var stats: AggregatedStats {
@@ -487,15 +482,14 @@ private struct DownloadManagerStatsBar: View {
     }
 
     var body: some View {
-        let _ = interfaceLanguage
         if tasks.isEmpty {
             EmptyView()
         } else {
             HStack(spacing: 10) {
-                StatPill(icon: "arrow.down.circle.fill", label: AppLocalized("运行中"), value: "\(stats.running)", tint: .blue)
-                StatPill(icon: "clock.fill", label: AppLocalized("等待"), value: "\(stats.waiting)", tint: .gray)
-                StatPill(icon: "checkmark.circle.fill", label: AppLocalized("已完成"), value: "\(stats.completed)", tint: .green)
-                StatPill(icon: "xmark.circle.fill", label: AppLocalized("失败"), value: "\(stats.failed)", tint: .red)
+                StatPill(icon: "arrow.down.circle.fill", label: "Running", value: "\(stats.running)", tint: .blue)
+                StatPill(icon: "clock.fill", label: "Waiting", value: "\(stats.waiting)", tint: .gray)
+                StatPill(icon: "checkmark.circle.fill", label: "Completed", value: "\(stats.completed)", tint: .green)
+                StatPill(icon: "xmark.circle.fill", label: "Failed", value: "\(stats.failed)", tint: .red)
 
                 Spacer()
 
@@ -518,7 +512,7 @@ private struct DownloadManagerStatsBar: View {
                                 HStack(spacing: 3) {
                                     Image(systemName: "clock")
                                         .font(.system(size: 10))
-                                    Text(String(format: AppLocalized("下载剩余 %@"), remaining))
+                                    Text(String(format: "Download time remaining: %1$@", remaining))
                                         .font(.system(size: 12))
                                         .monospacedDigit()
                                 }
@@ -587,7 +581,6 @@ private struct StatPill: View {
 }
 
 private struct DownloadManagerFilterBar: View {
-    @StorageValue(\.interfaceLanguage) private var interfaceLanguage
     @Binding var searchText: String
     @Binding var activeFilters: Set<DownloadManagerView.StatusFilterChip>
     @Binding var showAdvanced: Bool
@@ -596,7 +589,6 @@ private struct DownloadManagerFilterBar: View {
     let statusCounts: [DownloadManagerView.StatusFilterChip: Int]
 
     var body: some View {
-        let _ = interfaceLanguage
         VStack(spacing: 8) {
             HStack(spacing: 8) {
                 searchField
@@ -633,7 +625,7 @@ private struct DownloadManagerFilterBar: View {
             Image(systemName: "magnifyingglass")
                 .font(.system(size: 12))
                 .foregroundColor(.secondary.opacity(0.7))
-            TextField(AppLocalized("搜索产品名 / 版本 / productId"), text: $searchText)
+            TextField("Search product name / version / productId", text: $searchText)
                 .textFieldStyle(PlainTextFieldStyle())
                 .font(.system(size: 12))
             if !searchText.isEmpty {
@@ -657,24 +649,24 @@ private struct DownloadManagerFilterBar: View {
 
     private var advancedMenu: some View {
         Menu {
-            Section(AppLocalized("进阶过滤")) {
+            Section("Advanced filters") {
                 EmptyView()
             }
-            TextFieldMenuItem(title: AppLocalized("sapCode 包含"), placeholder: "PHSP", text: $sapCodeFilter)
-            TextFieldMenuItem(title: AppLocalized("路径包含"), placeholder: "/Downloads", text: $pathFilter)
+            TextFieldMenuItem(title: "sapCode contains", placeholder: "PHSP", text: $sapCodeFilter)
+            TextFieldMenuItem(title: "Path contains", placeholder: "/Downloads", text: $pathFilter)
             Divider()
             Button(action: {
                 sapCodeFilter = ""
                 pathFilter = ""
             }) {
-                Label(AppLocalized("重置进阶过滤"), systemImage: "arrow.counterclockwise")
+                Label("Reset advanced filters", systemImage: "arrow.counterclockwise")
             }
             .disabled(sapCodeFilter.isEmpty && pathFilter.isEmpty)
         } label: {
             HStack(spacing: 4) {
                 Image(systemName: "slider.horizontal.3")
                     .font(.system(size: 10))
-                Text(AppLocalized("进阶"))
+                Text("Advanced")
                     .font(.system(size: 11, weight: .medium))
                 if !sapCodeFilter.isEmpty || !pathFilter.isEmpty {
                     Circle()
@@ -715,14 +707,12 @@ private struct TextFieldMenuItem: View {
 }
 
 private struct DMFilterChip: View {
-    @StorageValue(\.interfaceLanguage) private var interfaceLanguage
     let chip: DownloadManagerView.StatusFilterChip
     let count: Int
     let isActive: Bool
     let onTap: () -> Void
 
     var body: some View {
-        let _ = interfaceLanguage
         Button(action: onTap) {
             HStack(spacing: 4) {
                 Image(systemName: chip.icon)
@@ -753,12 +743,10 @@ private struct DMFilterChip: View {
 }
 
 private struct DownloadManagerEmptyView: View {
-    @StorageValue(\.interfaceLanguage) private var interfaceLanguage
     let hasRawTasks: Bool
     let onClearFilters: () -> Void
 
     var body: some View {
-        let _ = interfaceLanguage
         VStack(spacing: 14) {
             ZStack {
                 Circle()
@@ -770,11 +758,11 @@ private struct DownloadManagerEmptyView: View {
             }
 
             VStack(spacing: 6) {
-                Text(hasRawTasks ? AppLocalized("没有匹配的任务") : AppLocalized("暂无下载任务"))
+                Text(hasRawTasks ? "No matching tasks" : "No download tasks")
                     .font(.system(size: 15, weight: .semibold))
                 Text(hasRawTasks
-                     ? AppLocalized("尝试调整筛选条件或清空筛选")
-                     : AppLocalized("从产品列表选择一个产品以开始下载"))
+                     ? "Try adjusting filters or clearing filters"
+                     : "Select a product from the product list to start downloading")
                     .font(.system(size: 12))
                     .foregroundColor(.secondary)
                     .multilineTextAlignment(.center)

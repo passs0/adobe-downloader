@@ -18,108 +18,108 @@ enum InstallProgressOperation: Equatable {
     var actionName: String {
         switch self {
         case .install:
-            return AppLocalized("安装")
+            return "Install"
         case .uninstall:
-            return AppLocalized("卸载")
+            return "Uninstall"
         }
     }
 
     var runningBadge: String {
         switch self {
         case .install:
-            return AppLocalized("安装中")
+            return "Installing"
         case .uninstall:
-            return AppLocalized("卸载中")
+            return "Uninstalling"
         }
     }
 
     var completedBadge: String {
         switch self {
         case .install:
-            return AppLocalized("安装完成")
+            return "Installation completed"
         case .uninstall:
-            return AppLocalized("卸载完成")
+            return "Uninstall completed"
         }
     }
 
     var failedBadge: String {
         switch self {
         case .install:
-            return AppLocalized("安装失败")
+            return "Install failed"
         case .uninstall:
-            return AppLocalized("卸载失败")
+            return "Uninstall failed"
         }
     }
 
     var completedStatusText: String {
         switch self {
         case .install:
-            return AppLocalized("安装已完成")
+            return "Installation completed"
         case .uninstall:
-            return AppLocalized("卸载已完成")
+            return "Uninstall completed"
         }
     }
 
     var phaseSectionTitle: String {
         switch self {
         case .install:
-            return AppLocalized("安装阶段")
+            return "Installation stage"
         case .uninstall:
-            return AppLocalized("卸载阶段")
+            return "Uninstall stage"
         }
     }
 
     var infoSectionTitle: String {
         switch self {
         case .install:
-            return AppLocalized("安装信息")
+            return "Installation info"
         case .uninstall:
-            return AppLocalized("卸载信息")
+            return "Uninstall info"
         }
     }
 
     var logPanelTitle: String {
         switch self {
         case .install:
-            return AppLocalized("安装日志")
+            return "Install logs"
         case .uninstall:
-            return AppLocalized("卸载日志")
+            return "Uninstall logs"
         }
     }
 
     var emptyLogTitle: String {
         switch self {
         case .install:
-            return AppLocalized("暂无安装日志")
+            return "No install logs"
         case .uninstall:
-            return AppLocalized("暂无卸载日志")
+            return "No uninstall logs"
         }
     }
 
     var emptyLogMessage: String {
         switch self {
         case .install:
-            return AppLocalized("安装进行后，这里会实时展示输出内容。")
+            return "Install output will appear here in real time once installation starts."
         case .uninstall:
-            return AppLocalized("卸载进行后，这里会实时展示输出内容。")
+            return "Uninstall output will appear here in real time once uninstallation starts."
         }
     }
 
     var copiedLogsMessage: String {
         switch self {
         case .install:
-            return AppLocalized("安装日志已复制到剪贴板")
+            return "Install logs copied to clipboard"
         case .uninstall:
-            return AppLocalized("卸载日志已复制到剪贴板")
+            return "Uninstall logs copied to clipboard"
         }
     }
 
     var commandTitle: String {
         switch self {
         case .install:
-            return AppLocalized("安装命令")
+            return "Installation command"
         case .uninstall:
-            return AppLocalized("卸载命令")
+            return "Uninstall command"
         }
     }
 }
@@ -135,26 +135,26 @@ enum InstallProgressPhase: Int, CaseIterable {
     var title: String {
         switch self {
         case .preparing:
-            return AppLocalized("准备")
+            return "Preparing"
         case .parsing:
-            return AppLocalized("解析")
+            return "Parsing"
         case .backingUp:
-            return AppLocalized("备份")
+            return "Backing up"
         case .extracting:
-            return AppLocalized("解压")
+            return "Extracting"
         case .installing:
-            return AppLocalized("安装")
+            return "Install"
         case .finishing:
-            return AppLocalized("收尾")
+            return "Finishing"
         }
     }
 
     func title(for operation: InstallProgressOperation) -> String {
         switch (self, operation) {
         case (.parsing, .uninstall):
-            return AppLocalized("分析")
+            return "Analyzing"
         case (.installing, .uninstall):
-            return AppLocalized("卸载")
+            return "Uninstall"
         default:
             return title
         }
@@ -279,33 +279,33 @@ struct InstallProgressViewData {
         switch outcome {
         case .completed:
             if !warnings.isEmpty {
-                return String(format: AppLocalized("%@ 已完成，请查看警告"), productName)
+                return String(format: "%1$@ completed. Review the warnings.", productName)
             }
             switch operation {
             case .install:
-                return String(format: AppLocalized("%@ 安装完成"), productName)
+                return String(format: "%@ installation completed", productName)
             case .uninstall:
-                return String(format: AppLocalized("%@ 卸载完成"), productName)
+                return String(format: "%1$@ uninstall completed", productName)
             }
         case .failed:
             if isPartialFailure {
-                return String(format: AppLocalized("%@ 卸载部分失败"), productName)
+                return String(format: "Uninstallation partially failed: %1$@", productName)
             }
             if isUserCancelled {
-                return String(format: AppLocalized("%@ 已取消"), productName)
+                return String(format: "%1$@ cancelled", productName)
             }
             switch operation {
             case .install:
-                return String(format: AppLocalized("%@ 安装失败"), productName)
+                return String(format: "%@ installation failed", productName)
             case .uninstall:
-                return String(format: AppLocalized("%@ 卸载失败"), productName)
+                return String(format: "%1$@ uninstall failed", productName)
             }
         case .running:
             switch operation {
             case .install:
-                return String(format: AppLocalized("正在安装 %@"), productName)
+                return String(format: "Installing %@", productName)
             case .uninstall:
-                return String(format: AppLocalized("正在卸载 %@"), productName)
+                return String(format: "Uninstalling %1$@", productName)
             }
         }
     }
@@ -335,13 +335,13 @@ struct InstallProgressViewData {
     }
 
     var statusBadge: String {
-        if isPartialFailure { return AppLocalized("部分失败") }
-        if !warnings.isEmpty && isCompleted { return AppLocalized("有警告") }
+        if isPartialFailure { return "Partial failure" }
+        if !warnings.isEmpty && isCompleted { return "Warnings" }
         switch outcome {
         case .completed:
             return operation.completedBadge
         case .failed:
-            return isUserCancelled ? AppLocalized("已取消") : operation.failedBadge
+            return isUserCancelled ? "Cancelled" : operation.failedBadge
         case .running:
             return "\(Int(normalizedProgress * 100))%"
         }
@@ -460,7 +460,6 @@ private enum InstallProgressPanel: String, CaseIterable {
 }
 
 struct InstallProgressView: View {
-    @StorageValue(\.interfaceLanguage) private var interfaceLanguage
     let data: InstallProgressViewData
     let onCancel: () -> Void
     let onRetry: (() -> Void)?
@@ -482,7 +481,6 @@ struct InstallProgressView: View {
     }
 
     var body: some View {
-        let _ = interfaceLanguage
         VStack(spacing: 0) {
             ScrollView {
                 VStack(spacing: 18) {
@@ -555,11 +553,9 @@ struct InstallProgressView: View {
 }
 
 private struct InstallSummarySection: View {
-    @StorageValue(\.interfaceLanguage) private var interfaceLanguage
     let data: InstallProgressViewData
 
     var body: some View {
-        let _ = interfaceLanguage
         HStack(alignment: .top, spacing: 16) {
             ZStack {
                 Circle()
@@ -663,11 +659,9 @@ private struct ProgressSection: View {
 }
 
 private struct InstallPhaseSection: View {
-    @StorageValue(\.interfaceLanguage) private var interfaceLanguage
     let data: InstallProgressViewData
 
     var body: some View {
-        let _ = interfaceLanguage
         VStack(alignment: .leading, spacing: 12) {
             HStack(alignment: .center) {
                 Label(data.operation.phaseSectionTitle, systemImage: "point.3.connected.trianglepath.dotted")
@@ -776,13 +770,11 @@ private enum InstallPhaseItemState {
 }
 
 private struct InstallPhaseItem: View {
-    @StorageValue(\.interfaceLanguage) private var interfaceLanguage
     let phase: InstallProgressPhase
     let operation: InstallProgressOperation
     let state: InstallPhaseItemState
 
     var body: some View {
-        let _ = interfaceLanguage
         VStack(spacing: 10) {
             ZStack {
                 RoundedRectangle(cornerRadius: 10)
@@ -811,18 +803,16 @@ private struct InstallPhaseItem: View {
 }
 
 private struct CurrentPackageSection: View {
-    @StorageValue(\.interfaceLanguage) private var interfaceLanguage
     let packageName: String
     let phase: InstallProgressPhase
     let operation: InstallProgressOperation
 
     var body: some View {
-        let _ = interfaceLanguage
         HStack(spacing: 10) {
             Image(systemName: "shippingbox.fill")
                 .foregroundColor(.blue)
 
-            Text(AppLocalized("当前包"))
+            Text("Current package")
                 .font(.system(size: 12, weight: .semibold))
                 .foregroundColor(.secondary)
 
@@ -855,11 +845,9 @@ private struct CurrentPackageSection: View {
 }
 
 private struct InstallOverviewPanel: View {
-    @StorageValue(\.interfaceLanguage) private var interfaceLanguage
     let data: InstallProgressViewData
 
     var body: some View {
-        let _ = interfaceLanguage
         VStack(alignment: .leading, spacing: 16) {
             if data.packages.isEmpty {
                 VStack(alignment: .leading, spacing: 12) {
@@ -871,7 +859,7 @@ private struct InstallOverviewPanel: View {
                             .font(.system(size: 13))
                             .foregroundColor(data.statusColor)
                     } else {
-                        InstallInfoRow(title: data.isFailed ? AppLocalized("最后状态") : AppLocalized("当前状态"),
+                        InstallInfoRow(title: data.isFailed ? "Last status" : "Current status",
                                        value: data.phaseStatus)
                     }
                 }
@@ -942,25 +930,23 @@ private struct InstallOverviewPanel: View {
 }
 
 private struct InstallPackageList: View {
-    @StorageValue(\.interfaceLanguage) private var interfaceLanguage
     let data: InstallProgressViewData
 
     private var summary: String {
         if data.isCompleted {
-            return String(format: AppLocalized("%d 个包已完成"), data.packages.count)
+            return String(format: "Packages completed: %1$d", data.packages.count)
         }
         if data.isFailed {
-            return data.isUserCancelled ? AppLocalized("安装已取消") : AppLocalized("安装未完成")
+            return data.isUserCancelled ? "Installation cancelled" : "Installation incomplete"
         }
         let processed = data.packages.filter { $0.stage == .awaitingCompletion }.count
-        return String(format: AppLocalized("已处理 %d / %d"), processed, data.packages.count)
+        return String(format: "Processed %1$d / %2$d", processed, data.packages.count)
     }
 
     var body: some View {
-        let _ = interfaceLanguage
         VStack(alignment: .leading, spacing: 16) {
             HStack {
-                Label(AppLocalized("安装包"), systemImage: "shippingbox")
+                Label("Packages", systemImage: "shippingbox")
                     .font(.system(size: 14, weight: .semibold))
                 Spacer()
                 Text(summary)
@@ -969,7 +955,7 @@ private struct InstallPackageList: View {
             }
 
             if data.isRunning {
-                Text(AppLocalized("显示各包当前阶段的进度，全部处理后统一完成安装。"))
+                Text("Progress is shown for each package’s current stage. Installation completes after all packages are processed.")
                     .font(.system(size: 11))
                     .foregroundColor(.secondary)
             }
@@ -986,7 +972,6 @@ private struct InstallPackageList: View {
 }
 
 private struct InstallPackageProgressRow: View {
-    @StorageValue(\.interfaceLanguage) private var interfaceLanguage
     let package: HDPIMPackageProgress
     let outcome: InstallProgressOutcome
     let isCancelled: Bool
@@ -998,19 +983,19 @@ private struct InstallPackageProgressRow: View {
     }
 
     private var stageTitle: String {
-        if outcome == .completed { return AppLocalized("已完成") }
+        if outcome == .completed { return "Completed" }
         if outcome == .failed {
-            if package.stage == .waiting { return AppLocalized("未开始") }
-            return isCancelled ? AppLocalized("已停止") : AppLocalized("未完成")
+            if package.stage == .waiting { return "Not started" }
+            return isCancelled ? "Stopped" : "Incomplete"
         }
         switch package.stage {
-        case .waiting: return AppLocalized("等待准备")
-        case .preparing: return AppLocalized("解压与校验")
-        case .prepared: return AppLocalized("已就绪")
-        case .updatingFiles: return AppLocalized("更新文件")
-        case .installing: return AppLocalized("安装中")
-        case .registering: return AppLocalized("登记信息")
-        case .awaitingCompletion: return AppLocalized("等待收尾")
+        case .waiting: return "Waiting to prepare"
+        case .preparing: return "Extracting and verifying"
+        case .prepared: return "Ready"
+        case .updatingFiles: return "Updating files"
+        case .installing: return "Installing"
+        case .registering: return "Registering"
+        case .awaitingCompletion: return "Waiting to finish"
         }
     }
 
@@ -1020,7 +1005,6 @@ private struct InstallPackageProgressRow: View {
     }
 
     var body: some View {
-        let _ = interfaceLanguage
         VStack(alignment: .leading, spacing: 9) {
             HStack(alignment: .top, spacing: 12) {
                 Image(systemName: outcome == .completed ? "checkmark.circle.fill" : "shippingbox")
@@ -1079,13 +1063,11 @@ private struct InstallInfoRow: View {
 }
 
 private struct InstallLogPanel: View {
-    @StorageValue(\.interfaceLanguage) private var interfaceLanguage
     let data: InstallProgressViewData
 
     @State private var showCopiedAlert = false
 
     var body: some View {
-        let _ = interfaceLanguage
         VStack(alignment: .leading, spacing: 16) {
             if let errorDetails = data.errorDetails, !errorDetails.isEmpty {
                 GroupBox {
@@ -1204,7 +1186,6 @@ private struct InstallLogPanel: View {
 }
 
 private struct InstallActionSection: View {
-    @StorageValue(\.interfaceLanguage) private var interfaceLanguage
     let data: InstallProgressViewData
     let onCancel: () -> Void
     let onRetry: (() -> Void)?
@@ -1240,7 +1221,6 @@ private struct InstallActionSection: View {
     }
 
     var body: some View {
-        let _ = interfaceLanguage
         HStack(spacing: 10) {
             if data.isFailed {
                 Button(action: copyErrorDetails) {
@@ -1330,7 +1310,7 @@ private struct InstallActionSection: View {
     private func copyErrorDetails() {
         let content = data.errorDetails?.isEmpty == false ? data.errorDetails! : data.status
         copyText(content)
-        showCopiedMessage(AppLocalized("错误详情已复制到剪贴板"))
+        showCopiedMessage("Error details copied to the clipboard")
     }
 
     private func copyLogs() {

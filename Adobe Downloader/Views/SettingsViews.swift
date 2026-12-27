@@ -242,7 +242,7 @@ struct X1a0HeCCInstallStatus {
     let issues: [String]
 
     var statusText: String {
-        isInstalled ? AppLocalized("已安装") : (hasComponents ? AppLocalized("组件不完整") : AppLocalized("未安装"))
+        isInstalled ? "Installed" : (hasComponents ? "Components incomplete" : "Not Installed")
     }
 
     var statusIcon: String {
@@ -255,7 +255,7 @@ struct X1a0HeCCInstallStatus {
 
     var subtitle: String {
         guard isInstalled else {
-            return hasComponents ? (issues.first ?? AppLocalized("组件不完整")) : AppLocalized("下载 HDBox 和 IPCBox 组件")
+            return hasComponents ? (issues.first ?? "Components incomplete") : "Download HDBox and IPCBox components"
         }
 
         return "HDBox \(displayVersion(hdBoxVersion)) / IPCBox \(displayVersion(ipcBoxVersion))"
@@ -273,7 +273,7 @@ struct X1a0HeCCInstallStatus {
     }
 
     private func displayVersion(_ version: String) -> String {
-        version.isEmpty ? AppLocalized("未知 Setup 组件版本号") : version
+        version.isEmpty ? "Unknown Setup component version" : version
     }
 
 }
@@ -297,7 +297,6 @@ struct HelperView: View {
 }
 
 struct AboutAppView: View {
-    @StorageValue(\.interfaceLanguage) private var interfaceLanguage
     @State private var debugTapCount = 0
     @State private var showDebugRestartAlert = false
 
@@ -306,9 +305,8 @@ struct AboutAppView: View {
     }
 
     var body: some View {
-        let _ = interfaceLanguage
         VStack(alignment: .leading, spacing: 20) {
-            SettingSection(AppLocalized("关于 Adobe Downloader")) {
+            SettingSection("About Adobe Downloader") {
                 VStack(spacing: 14) {
                     ZStack(alignment: .bottomTrailing) {
                         Image(nsImage: NSApp.applicationIconImage)
@@ -344,7 +342,7 @@ struct AboutAppView: View {
                 .padding(.vertical, 16)
             }
 
-            SettingSection(AppLocalized("相关链接")) {
+            SettingSection("Related links") {
                 VStack(spacing: 0) {
                     ForEach(Array(AboutViewConstants.links.enumerated()), id: \.offset) { idx, link in
                         HStack(spacing: 10) {
@@ -371,7 +369,7 @@ struct AboutAppView: View {
 
             HStack {
                 Spacer()
-                Text(AppLocalized("GNU 通用公共许可证 GPL v3."))
+                Text("GNU General Public License GPL v3.")
                     .font(.system(size: AboutViewConstants.licenseFontSize))
                     .foregroundColor(.secondary.opacity(0.75))
                 Spacer()
@@ -379,12 +377,12 @@ struct AboutAppView: View {
             .padding(.top, 4)
         }
         .frame(maxWidth: .infinity, alignment: .top)
-        .alert(AppLocalized("调试模式已开启"), isPresented: $showDebugRestartAlert) {
-            Button(AppLocalized("确定")) {
+        .alert("Debug mode enabled", isPresented: $showDebugRestartAlert) {
+            Button("Confirm") {
                 AppDebugMode.restartApplication()
             }
         } message: {
-            Text(AppLocalized("需要重启 Adobe Downloader 后生效。"))
+            Text("Restart Adobe Downloader for the changes to take effect.")
         }
     }
 
@@ -660,55 +658,29 @@ private struct GeneralSettingsContent: View {
     }
 }
 
-struct InterfaceLanguageSettingRow: View {
-    @StorageValue(\.interfaceLanguage) private var interfaceLanguage
-    @ObservedObject private var storage = StorageData.shared
-
-    var body: some View {
-        let _ = interfaceLanguage
-        SettingRow(
-            title: AppLocalized("界面语言"),
-            subtitle: AppLocalized("选择 App 界面语言，切换后立即生效"),
-            icon: "character.book.closed",
-            iconTint: .blue
-        ) {
-            Picker("", selection: $storage.interfaceLanguage) {
-                ForEach(AppInterfaceLanguage.allCases) { language in
-                    Text(language.title).tag(language.rawValue)
-                }
-            }
-            .labelsHidden()
-            .pickerStyle(.menu)
-            .frame(width: 150, alignment: .trailing)
-        }
-    }
-}
-
 struct PermissionSettingsView: View {
-    @StorageValue(\.interfaceLanguage) private var interfaceLanguage
     @ObservedObject var viewModel: GeneralSettingsViewModel
     @State private var showAppPermissionGuide = false
     @State private var showAppManagementGuide = false
     @State private var showHelperPermissionGuide = false
 
     var body: some View {
-        let _ = interfaceLanguage
         SettingSection(
-            AppLocalized("权限设置"),
-            footer: AppLocalized("清理用户容器、群组容器和文档目录时，Adobe Downloader 与 Helper 都建议加入全磁盘访问")
+            "Permission settings",
+            footer: "When cleaning user containers, group containers, and document directories, both Adobe Downloader and Helper should be granted Full Disk Access"
         ) {
             SettingRow(
-                title: AppLocalized("App 全磁盘访问权限"),
+                title: "App Full Disk Access",
                 subtitle: viewModel.fullDiskAccessGranted
-                    ? AppLocalized("Adobe Downloader 已具备访问受保护用户目录的权限")
-                    : AppLocalized("未授权时，Containers、Group Containers 和 Documents 清理可能失败"),
+                    ? "Adobe Downloader has permission to access protected user directories"
+                    : "Without authorization, cleaning Containers, Group Containers, and Documents may fail",
                 icon: "externaldrive.badge.checkmark",
                 iconTint: viewModel.fullDiskAccessGranted ? .green : .orange
             ) {
                 HStack(spacing: 8) {
                     SettingsStatusChip(
                         icon: viewModel.fullDiskAccessGranted ? "checkmark.circle.fill" : "exclamationmark.triangle.fill",
-                        text: viewModel.fullDiskAccessGranted ? AppLocalized("已授权") : AppLocalized("未授权"),
+                        text: viewModel.fullDiskAccessGranted ? "Authorized" : "Not authorized",
                         tint: viewModel.fullDiskAccessGranted ? .green : .orange
                     )
 
@@ -744,7 +716,7 @@ struct PermissionSettingsView: View {
             SettingRowDivider()
 
             SettingRow(
-                title: AppLocalized("Helper 全磁盘访问权限"),
+                title: "Helper Full Disk Access",
                 subtitle: helperPermissionSubtitle,
                 icon: "lock.shield.fill",
                 iconTint: helperPermissionTint
@@ -772,39 +744,39 @@ struct PermissionSettingsView: View {
         .onAppear {
             viewModel.refreshFullDiskAccessStatus()
         }
-        .alert(AppLocalized("设置 Adobe Downloader 全磁盘访问"), isPresented: $showAppPermissionGuide) {
-            Button(AppLocalized("取消"), role: .cancel) { }
-            Button(AppLocalized("前往设置")) {
+        .alert("Set Adobe Downloader Full Disk Access", isPresented: $showAppPermissionGuide) {
+            Button("Cancel", role: .cancel) { }
+            Button("Open Settings") {
                 FullDiskAccessPermission.openSettings()
             }
         } message: {
-            Text(AppLocalized("1. Find \"Adobe Downloader\" in System Settings\n2. Toggle it on to grant Full Disk Access\n3. Return here and click the refresh button to verify"))
+            Text("1. Find \"Adobe Downloader\" in System Settings\n2. Toggle it on to grant Full Disk Access\n3. Return here and click the refresh button to verify")
         }
         .alert("Configure App Management", isPresented: $showAppManagementGuide) {
-            Button(AppLocalized("取消"), role: .cancel) { }
-            Button(AppLocalized("前往设置")) {
+            Button("Cancel", role: .cancel) { }
+            Button("Open Settings") {
                 AppManagementPermission.openSettings()
             }
         } message: {
             Text("1. Find \"Adobe Downloader\" in System Settings → Privacy & Security → App Management\n2. Toggle it on (if already listed after an app update, remove it with '-' and re-add Adobe Downloader)\n3. Relaunch Adobe Downloader and retry the installation")
         }
-        .alert(AppLocalized("Helper 权限说明"), isPresented: $showHelperPermissionGuide) {
-            Button(AppLocalized("知道了"), role: .cancel) { }
+        .alert("Helper permission information", isPresented: $showHelperPermissionGuide) {
+            Button("Got it", role: .cancel) { }
         } message: {
-            Text(AppLocalized("Helper's permission status can be checked via the refresh button on the right.\n\nIf access to protected directories is needed, Helper will automatically request authorization when performing operations."))
+            Text("Helper's permission status can be checked via the refresh button on the right.\n\nIf access to protected directories is needed, Helper will automatically request authorization when performing operations.")
         }
     }
 
     private var helperPermissionSubtitle: String {
         switch viewModel.helperFullDiskAccessGranted {
         case .some(true):
-            return AppLocalized("Helper 已具备访问受保护用户目录的权限")
+            return "Helper has permission to access protected user directories"
         case .some(false):
-            return "com.x1a0he.macOS.Adobe-Downloader.helper " + AppLocalized("未授权")
+            return "com.x1a0he.macOS.Adobe-Downloader.helper " + "Not authorized"
         case .none:
             return viewModel.helperConnectionStatus == .disconnected
-                ? AppLocalized("Helper 未连接，无法检测权限状态")
-                : AppLocalized("正在检测权限...")
+                ? "Helper is not connected, so permission status cannot be checked"
+                : "Checking permissions..."
         }
     }
 
@@ -822,11 +794,11 @@ struct PermissionSettingsView: View {
     private var helperPermissionText: String {
         switch viewModel.helperFullDiskAccessGranted {
         case .some(true):
-            return AppLocalized("已授权")
+            return "Authorized"
         case .some(false):
-            return AppLocalized("未授权")
+            return "Not authorized"
         case .none:
-            return AppLocalized("无法检测")
+            return "Unable to check"
         }
     }
 
@@ -843,12 +815,10 @@ struct PermissionSettingsView: View {
 }
 
 private struct PermissionRefreshButton: View {
-    @StorageValue(\.interfaceLanguage) private var interfaceLanguage
     var isLoading = false
     let action: () -> Void
 
     var body: some View {
-        let _ = interfaceLanguage
         Button(action: action) {
             ZStack {
                 ProgressView()
@@ -865,12 +835,11 @@ private struct PermissionRefreshButton: View {
         }
         .buttonStyle(.plain)
         .disabled(isLoading)
-        .help(AppLocalized("刷新权限状态"))
+        .help("Refresh permission status")
     }
 }
 
 private struct GeneralSettingsAlerts: ViewModifier {
-    @StorageValue(\.interfaceLanguage) private var interfaceLanguage
     @ObservedObject var viewModel: GeneralSettingsViewModel
     @Binding var showHelperAlert: Bool
     @Binding var helperAlertMessage: String
@@ -878,27 +847,26 @@ private struct GeneralSettingsAlerts: ViewModifier {
     @EnvironmentObject private var networkManager: NetworkManager
 
     func body(content: Content) -> some View {
-        let _ = interfaceLanguage
         content
-            .alert(helperAlertSuccess ? AppLocalized("操作成功") : AppLocalized("操作失败"), isPresented: $showHelperAlert) {
-                Button(AppLocalized("确定")) { }
+            .alert(helperAlertSuccess ? "Operation successful" : "Operation failed", isPresented: $showHelperAlert) {
+                Button("Confirm") { }
             } message: {
                 Text(helperAlertMessage)
             }
-            .alert(viewModel.isSuccess ? AppLocalized("操作成功") : AppLocalized("操作失败"), isPresented: $viewModel.showAlert) {
-                Button(AppLocalized("确定")) { }
+            .alert(viewModel.isSuccess ? "Operation successful" : "Operation failed", isPresented: $viewModel.showAlert) {
+                Button("Confirm") { }
             } message: {
                 Text(viewModel.alertMessage)
             }
-            .alert(AppLocalized("确认下载"), isPresented: $viewModel.showDownloadOnlyConfirmAlert) {
-                Button(AppLocalized("取消"), role: .cancel) { }
-                Button(AppLocalized("确定")) {
+            .alert("Confirm download", isPresented: $viewModel.showDownloadOnlyConfirmAlert) {
+                Button("Cancel", role: .cancel) { }
+                Button("Confirm") {
                     Task {
                         startDownloadSetup()
                     }
                 }
             } message: {
-                Text(AppLocalized("确定要下载 HDBox 和 IPCBox 组件吗？"))
+                Text("Download HDBox and IPCBox components?")
             }
     }
 
@@ -923,11 +891,11 @@ private struct GeneralSettingsAlerts: ViewModifier {
                     cancellationHandler: { viewModel.isCancelled }
                 )
                 viewModel.isSuccess = true
-                viewModel.alertMessage = AppLocalized("HDBox 和 IPCBox 下载成功")
+                viewModel.alertMessage = "HDBox and IPCBox downloaded successfully"
                 viewModel.refreshCCInstallStatus()
             } catch NetworkError.cancelled {
                 viewModel.isSuccess = false
-                viewModel.alertMessage = AppLocalized("下载已取消")
+                viewModel.alertMessage = "Download cancelled"
             } catch {
                 viewModel.isSuccess = false
                 viewModel.alertMessage = error.localizedDescription

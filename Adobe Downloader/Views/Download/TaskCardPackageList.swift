@@ -7,11 +7,11 @@ private enum PackageListFilter: String, CaseIterable, Identifiable {
 
     var title: String {
         switch self {
-        case .all: return AppLocalized("全部")
-        case .waiting: return AppLocalized("等待")
-        case .downloading: return AppLocalized("下载中")
-        case .completed: return AppLocalized("已完成")
-        case .other: return AppLocalized("其他")
+        case .all: return "All"
+        case .waiting: return "Waiting"
+        case .downloading: return "Downloading"
+        case .completed: return "Completed"
+        case .other: return "Other"
         }
     }
 
@@ -27,7 +27,6 @@ private enum PackageListFilter: String, CaseIterable, Identifiable {
 }
 
 struct TaskCardPackageList: View {
-    @StorageValue(\.interfaceLanguage) private var interfaceLanguage
     let task: NewDownloadTask
     let onRemovePackage: (String, UUID) -> Void
     let onRemoveDependency: (String) -> Void
@@ -43,7 +42,6 @@ struct TaskCardPackageList: View {
     }
 
     var body: some View {
-        let _ = interfaceLanguage
         VStack(alignment: .leading, spacing: 12) {
             HStack(spacing: 8) {
                 if hasLotsOfPackages {
@@ -64,9 +62,9 @@ struct TaskCardPackageList: View {
             VStack(alignment: .leading, spacing: 8) {
                 if isFilteringActive && !task.dependenciesToDownload.contains(where: { !visiblePackages(in: $0).isEmpty }) {
                     VStack(spacing: 8) {
-                        Text(AppLocalized("没有匹配的包"))
+                        Text("No matching packages")
                             .foregroundColor(.secondary)
-                        Button(AppLocalized("重置筛选")) {
+                        Button("Reset filters") {
                             searchText = ""
                             activeFilter = .all
                         }
@@ -165,7 +163,7 @@ struct TaskCardPackageList: View {
         HStack(spacing: 6) {
             Image(systemName: "magnifyingglass")
                 .foregroundColor(.secondary)
-            TextField(AppLocalized("搜索包名、版本、类型"), text: $searchText)
+            TextField("Search package name, version, or type", text: $searchText)
                 .textFieldStyle(.plain)
             if !searchText.isEmpty {
                 Button(action: { searchText = "" }) {
@@ -173,7 +171,7 @@ struct TaskCardPackageList: View {
                         .foregroundColor(.secondary)
                 }
                 .buttonStyle(.plain)
-                .help(AppLocalized("清空搜索"))
+                .help("Clear search")
             }
         }
         .font(.system(size: 11))
@@ -204,15 +202,15 @@ struct TaskCardPackageList: View {
         Button(action: {
             NSPasteboard.general.clearContents()
             NSPasteboard.general.setString(generateAllProductsInfo(), forType: .string)
-            showCopyToast(AppLocalized("已复制所有信息"))
+            showCopyToast("Copied")
         }) {
-            Label(AppLocalized("复制清单"), systemImage: "doc.on.clipboard")
+            Label("Copy package list", systemImage: "doc.on.clipboard")
                 .font(.system(size: 11, weight: .medium))
                 .fixedSize()
         }
         .buttonStyle(.bordered)
         .controlSize(.small)
-        .help(AppLocalized("复制所有信息"))
+        .help("Copy all")
     }
 
     private func showCopyToast(_ message: String) {
@@ -241,7 +239,7 @@ struct TaskCardPackageList: View {
                 NSWorkspace.shared.selectFile(fileURL.path, inFileViewerRootedAtPath: tasksDirectory.path)
             }
         }) {
-            Label(AppLocalized("持久化文件"), systemImage: "doc.text.magnifyingglass")
+            Label("Persistent files", systemImage: "doc.text.magnifyingglass")
                 .font(.system(size: 11, weight: .medium))
                 .fixedSize()
         }
@@ -274,13 +272,11 @@ struct TaskCardPackageList: View {
 }
 
 private struct PackageFilterChip: View {
-    @StorageValue(\.interfaceLanguage) private var interfaceLanguage
     let filter: PackageListFilter
     let isActive: Bool
     let onTap: () -> Void
 
     var body: some View {
-        let _ = interfaceLanguage
         Button(action: onTap) {
             HStack(spacing: 3) {
                 Image(systemName: filter.icon)
@@ -305,7 +301,6 @@ private struct PackageFilterChip: View {
 }
 
 private struct PackageProductRow: View {
-    @StorageValue(\.interfaceLanguage) private var interfaceLanguage
     let task: NewDownloadTask
     @ObservedObject var product: DependenciesToDownload
     let visiblePackages: [Package]
@@ -334,14 +329,13 @@ private struct PackageProductRow: View {
     private var platformName: String {
         switch product.platform {
         case "macarm64": return "Apple Silicon"
-        case "macuniversal": return AppLocalized("通用")
+        case "macuniversal": return "General"
         case "osx10", "osx10-64": return "Intel"
         default: return product.platform
         }
     }
 
     var body: some View {
-        let _ = interfaceLanguage
         VStack(alignment: .leading, spacing: 0) {
             HStack(spacing: 8) {
                 Button(action: onToggle) {
@@ -349,7 +343,7 @@ private struct PackageProductRow: View {
                 }
                 .buttonStyle(.plain)
                 .disabled(isForceExpanded)
-                .accessibilityValue(effectivelyExpanded ? AppLocalized("已展开") : AppLocalized("已收起"))
+                .accessibilityValue(effectivelyExpanded ? "Expanded" : "Collapsed")
 
                 if canRemove {
                     Button(action: { showRemoveConfirm = true }) {
@@ -360,7 +354,7 @@ private struct PackageProductRow: View {
                             .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
-                    .help(AppLocalized("移除本次增量依赖"))
+                    .help("Remove this delta dependency")
                 }
             }
             .padding(10)
@@ -393,13 +387,13 @@ private struct PackageProductRow: View {
             RoundedRectangle(cornerRadius: 10)
                 .strokeBorder(isMainProduct ? Color.blue.opacity(0.25) : Color.secondary.opacity(0.15), lineWidth: 1)
         )
-        .alert(AppLocalized("确认移除"), isPresented: $showRemoveConfirm) {
-            Button(AppLocalized("取消"), role: .cancel) { }
-            Button(AppLocalized("移除"), role: .destructive) {
+        .alert("Confirm Removal", isPresented: $showRemoveConfirm) {
+            Button("Cancel", role: .cancel) { }
+            Button("Remove", role: .destructive) {
                 onRemove()
             }
         } message: {
-            Text(AppLocalized("移除该依赖中本次增量新增的包吗？已存在的包会保留。"))
+            Text("Remove packages added by this delta in this dependency? Existing packages will be kept.")
         }
     }
 
@@ -424,7 +418,7 @@ private struct PackageProductRow: View {
                         .monospacedDigit()
                 }
                 HStack(spacing: 6) {
-                    Text(isMainProduct ? AppLocalized("主产品") : AppLocalized("依赖组件"))
+                    Text(isMainProduct ? "Main product" : "Dependencies")
                         .foregroundColor(isMainProduct ? .blue : .secondary)
                     if !platformName.isEmpty {
                         Text("·")
@@ -441,7 +435,7 @@ private struct PackageProductRow: View {
             VStack(alignment: .trailing, spacing: 4) {
                 Text(aggregatedSizeText)
                     .font(.system(size: 12, weight: .medium))
-                Text(AppLocalized("Completed \(product.completedPackages) / \(product.totalPackages)"))
+                Text("Completed \(product.completedPackages) / \(product.totalPackages)")
                     .font(.system(size: 10))
                     .foregroundColor(.secondary)
             }
@@ -458,7 +452,7 @@ private struct PackageProductRow: View {
         Button(action: {
             NSPasteboard.general.clearContents()
             NSPasteboard.general.setString(product.buildGuid, forType: .string)
-            onCopyFeedback(AppLocalized("已复制 buildGuid"))
+            onCopyFeedback("buildGuid copied")
         }) {
             HStack(spacing: 8) {
                 Text("BuildGuid")
@@ -478,13 +472,12 @@ private struct PackageProductRow: View {
         }
         .buttonStyle(.plain)
         .help(product.buildGuid)
-        .accessibilityLabel(AppLocalized("复制 buildGuid"))
+        .accessibilityLabel("Copy buildGuid")
         .accessibilityValue(product.buildGuid)
     }
 }
 
 private struct PackageItemRow: View {
-    @StorageValue(\.interfaceLanguage) private var interfaceLanguage
     @ObservedObject var package: Package
     let canRemove: Bool
     let onRemove: () -> Void
@@ -496,7 +489,6 @@ private struct PackageItemRow: View {
     }
 
     var body: some View {
-        let _ = interfaceLanguage
         VStack(alignment: .leading, spacing: 6) {
             HStack(alignment: .firstTextBaseline, spacing: 8) {
                 Text(package.fullPackageName)
@@ -520,7 +512,7 @@ private struct PackageItemRow: View {
                             .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
-                    .help(AppLocalized("移除本次增量包"))
+                    .help("Remove this delta package")
                 }
             }
             .frame(minHeight: 20)
@@ -529,14 +521,14 @@ private struct PackageItemRow: View {
                 if !package.type.isEmpty {
                     let isCore = package.type.lowercased() == "core"
                     DownloadPackageBadge(
-                        title: isCore ? AppLocalized("核心包") : AppLocalized("非核心包"),
+                        title: isCore ? "Core package" : "Non-core package",
                         icon: isCore ? "cube.fill" : "cube.transparent",
                         tint: isCore ? .purple : .teal
                     )
                     .help(package.type)
                 }
                 DownloadPackageBadge(
-                    title: package.isRequired ? AppLocalized("必需") : AppLocalized("可选"),
+                    title: package.isRequired ? "Required" : "Optional",
                     icon: package.isRequired ? "lock.fill" : "slider.horizontal.3",
                     tint: package.isRequired ? .orange : .blue
                 )
@@ -582,12 +574,12 @@ private struct PackageItemRow: View {
                         .help(message)
                     Spacer(minLength: 0)
                     Button(action: { copyPackageFailureInfo(message) }) {
-                        Label(AppLocalized("复制错误"), systemImage: "doc.on.doc")
+                        Label("Copy error", systemImage: "doc.on.doc")
                             .font(.system(size: 10))
                     }
                     .buttonStyle(.borderless)
                     .fixedSize()
-                    .help(AppLocalized("复制错误信息"))
+                    .help("Copy error information")
                 }
                 .foregroundColor(.red)
             }
@@ -595,13 +587,13 @@ private struct PackageItemRow: View {
         .padding(.horizontal, 12)
         .padding(.vertical, 8)
         .background(package.status == .downloading ? Color.blue.opacity(0.04) : Color.clear)
-        .alert(AppLocalized("确认移除"), isPresented: $showRemoveConfirm) {
-            Button(AppLocalized("取消"), role: .cancel) { }
-            Button(AppLocalized("移除"), role: .destructive) {
+        .alert("Confirm Removal", isPresented: $showRemoveConfirm) {
+            Button("Cancel", role: .cancel) { }
+            Button("Remove", role: .destructive) {
                 onRemove()
             }
         } message: {
-            Text(AppLocalized("移除该增量包并重新计算任务进度吗？"))
+            Text("Remove this delta package and recalculate task progress?")
         }
     }
 
@@ -609,26 +601,26 @@ private struct PackageItemRow: View {
     private var packageStatusView: some View {
         switch package.status {
         case .waiting:
-            Label(AppLocalized("等待中"), systemImage: "hourglass")
+            Label("Waiting", systemImage: "hourglass")
                 .font(.system(size: 10))
                 .foregroundColor(.secondary)
         case .downloading:
-            Label(package.downloadPhase == .validating ? AppLocalized("正在校验下载文件")
-                    : (package.hasUnknownDownloadSize ? AppLocalized("未知") : "\(Int(clampedProgress * 100))%"),
+            Label(package.downloadPhase == .validating ? "Verifying downloaded files"
+                    : (package.hasUnknownDownloadSize ? "Unknown" : "\(Int(clampedProgress * 100))%"),
                   systemImage: package.downloadPhase == .validating ? "checkmark.shield" : "arrow.down.circle.fill")
                 .font(.system(size: 10, weight: .semibold))
                 .foregroundColor(.blue)
                 .monospacedDigit()
         case .completed:
-            Label(AppLocalized("已完成"), systemImage: "checkmark.circle.fill")
+            Label("Completed", systemImage: "checkmark.circle.fill")
                 .font(.system(size: 10))
                 .foregroundColor(.green)
         case .failed:
-            Label(AppLocalized("失败"), systemImage: "xmark.circle.fill")
+            Label("Failed", systemImage: "xmark.circle.fill")
                 .font(.system(size: 10, weight: .medium))
                 .foregroundColor(.red)
         case .paused:
-            Label(AppLocalized("已暂停"), systemImage: "pause.circle.fill")
+            Label("Paused", systemImage: "pause.circle.fill")
                 .font(.system(size: 10))
                 .foregroundColor(.orange)
         }
@@ -636,22 +628,22 @@ private struct PackageItemRow: View {
 
     private func copyPackageFailureInfo(_ message: String) {
         var lines: [String] = []
-        lines.append(AppLocalized("Package: \(package.fullPackageName)"))
-        lines.append(AppLocalized("Version: \(package.packageVersion)"))
-        lines.append(AppLocalized("Type: \(package.type)"))
-        lines.append(AppLocalized("Size: \(package.formattedSize)"))
-        lines.append(AppLocalized("Download URL: \(package.downloadURL)"))
+        lines.append("Package: \(package.fullPackageName)")
+        lines.append("Version: \(package.packageVersion)")
+        lines.append("Type: \(package.type)")
+        lines.append("Size: \(package.formattedSize)")
+        lines.append("Download URL: \(package.downloadURL)")
         if !package.manifestURL.isEmpty {
             lines.append("Manifest: \(package.manifestURL)")
         }
-        lines.append(AppLocalized("Error: \(message)"))
+        lines.append("Error: \(message)")
         if let error = package.lastError {
-            lines.append(AppLocalized("Error details: \(error.localizedDescription)"))
+            lines.append("Error details: \(error.localizedDescription)")
         }
 
         NSPasteboard.general.clearContents()
         NSPasteboard.general.setString(lines.joined(separator: "\n"), forType: .string)
-        onCopyFeedback(AppLocalized("已复制错误信息"))
+        onCopyFeedback("Error information copied")
     }
 }
 

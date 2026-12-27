@@ -164,7 +164,7 @@ class NewDownloadUtils {
         guard task.execution.accepts(generation) else { throw NetworkError.cancelled }
         await MainActor.run {
             task.setStatus(.preparing(DownloadStatus.PrepareInfo(
-                message: AppLocalized("正在准备自定义下载..."),
+                message: "Preparing custom download…",
                 timestamp: Date(),
                 stage: .fetchingInfo
             )))
@@ -1540,28 +1540,28 @@ class NewDownloadUtils {
         case let networkError as NetworkError:
             switch networkError {
             case .noConnection:
-                return (AppLocalized("网络连接已断开"), true)
+                return ("Network connection lost", true)
             case .timeout:
-                return (AppLocalized("下载超时"), true)
+                return ("Download timeout", true)
             case .serverUnreachable:
-                return (AppLocalized("服务器无法访问"), true)
+                return ("Server Unreachable", true)
             case .insufficientStorage:
-                return (AppLocalized("存储空间不足"), false)
+                return ("Insufficient storage space", false)
             case .filePermissionDenied:
-                return (AppLocalized("没有写入权限"), false)
+                return ("No write permissions", false)
             default:
                 return (networkError.localizedDescription, false)
             }
         case let urlError as URLError:
             switch urlError.code {
             case .notConnectedToInternet, .networkConnectionLost, .dataNotAllowed:
-                return (AppLocalized("网络连接已断开"), true)
+                return ("Network connection lost", true)
             case .timedOut:
-                return (AppLocalized("连接超时"), true)
+                return ("Connection timeout", true)
             case .cancelled:
-                return (AppLocalized("下载已取消"), false)
+                return ("Download cancelled", false)
             case .cannotConnectToHost, .dnsLookupFailed:
-                return (AppLocalized("无法连接到服务器"), true)
+                return ("Server unreachable", true)
             default:
                 return (urlError.localizedDescription, true)
             }
@@ -2031,7 +2031,7 @@ class NewDownloadUtils {
         }
 
         guard let jsonString = String(data: data, encoding: .utf8) else {
-            throw NetworkError.invalidData(AppLocalized("无法将响应数据转换为json字符串"))
+            throw NetworkError.invalidData("Unable to convert the response data to a JSON string")
         }
 
         return jsonString
@@ -2116,7 +2116,7 @@ class NewDownloadUtils {
             }
 
             task.setStatus(.failed(DownloadStatus.FailureInfo(
-                message: AppLocalized("下载已取消"),
+                message: "Download cancelled",
                 error: NetworkError.downloadCancelled,
                 timestamp: Date(),
                 recoverable: false

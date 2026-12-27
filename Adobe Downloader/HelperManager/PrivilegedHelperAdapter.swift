@@ -25,11 +25,11 @@ class PrivilegedHelperAdapter: NSObject, ObservableObject {
         var description: String {
             switch self {
             case .connected:
-                return AppLocalized("已连接")
+                return "Connected"
             case .disconnected:
-                return AppLocalized("未连接")
+                return "Disconnected"
             case .connecting:
-                return AppLocalized("正在连接")
+                return "Connecting…"
             }
         }
     }

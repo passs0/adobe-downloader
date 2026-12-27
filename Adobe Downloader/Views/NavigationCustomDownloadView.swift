@@ -30,7 +30,7 @@ private enum CustomDownloadPackageInfoLoader {
     ) async throws -> ([Package], [DependenciesToDownload]) {
         guard let snapshot = CatalogStore.shared.snapshot,
               let product = snapshot.product(id: productId, version: version) else {
-            throw NetworkError.invalidData(AppLocalized("找不到产品信息"))
+            throw NetworkError.invalidData("Product information not found")
         }
 
         if isManifestInstallerProduct(productId) {
@@ -100,7 +100,6 @@ private enum CustomDownloadPackageInfoLoader {
 }
 
 struct NavigationCustomDownloadView: View {
-    @StorageValue(\.interfaceLanguage) private var interfaceLanguage
     @StateObject private var loadingState = CustomDownloadLoadingState()
     @State private var allPackages: [Package] = []
     @State private var dependenciesToDownload: [DependenciesToDownload] = []
@@ -125,7 +124,6 @@ struct NavigationCustomDownloadView: View {
     }
 
     var body: some View {
-        let _ = interfaceLanguage
         Group {
             if loadingState.isLoading {
                 NavigationCustomDownloadLoadingView(
@@ -197,10 +195,10 @@ struct NavigationCustomDownloadView: View {
                 )
             }
         }
-        .alert(AppLocalized("提示"), isPresented: $showInstalledAlert) {
-            Button(AppLocalized("确定"), role: .cancel) { }
+        .alert("Tip", isPresented: $showInstalledAlert) {
+            Button("Confirm", role: .cancel) { }
         } message: {
-            Text(AppLocalized("该产品版本已安装"))
+            Text("This product version is already installed")
         }
     }
 
@@ -360,7 +358,7 @@ struct NavigationCustomDownloadView: View {
         return try await withCheckedThrowingContinuation { continuation in
             DispatchQueue.main.async {
                 let panel = NSOpenPanel()
-                panel.title = AppLocalized("选择保存位置")
+                panel.title = "Choose save location"
                 panel.canCreateDirectories = true
                 panel.canChooseDirectories = true
                 panel.canChooseFiles = false
@@ -418,7 +416,6 @@ private struct CustomDownloadPageConstants {
 }
 
 private struct CustomDownloadHeaderView: View {
-    @StorageValue(\.interfaceLanguage) private var interfaceLanguage
     let productId: String
     let version: String
     let productIcon: NSImage?
@@ -428,7 +425,6 @@ private struct CustomDownloadHeaderView: View {
     @StorageValue(\.downloadAppleSilicon) private var downloadAppleSilicon
 
     var body: some View {
-        let _ = interfaceLanguage
         HStack(spacing: 12) {
             productIconView
                 .frame(width: 36, height: 36)
@@ -454,16 +450,16 @@ private struct CustomDownloadHeaderView: View {
 
             if let onCopyAll {
                 Button(action: onCopyAll) {
-                    Label(AppLocalized("复制清单"), systemImage: "doc.on.doc")
+                    Label("Copy package list", systemImage: "doc.on.doc")
                         .font(.system(size: 12))
                 }
                 .buttonStyle(.bordered)
                 .controlSize(.regular)
-                .help(AppLocalized("复制所有包信息"))
+                .help("Copy all package information")
             }
 
             if let onCancel {
-                Button(AppLocalized("取消"), action: onCancel)
+                Button("Cancel", action: onCancel)
                     .buttonStyle(.bordered)
                     .controlSize(.regular)
             }
@@ -514,7 +510,6 @@ private struct CustomDownloadHeaderView: View {
 }
 
 private struct NavigationCustomDownloadLoadingView: View {
-    @StorageValue(\.interfaceLanguage) private var interfaceLanguage
     @ObservedObject var loadingState: CustomDownloadLoadingState
 
     let productId: String
@@ -523,7 +518,6 @@ private struct NavigationCustomDownloadLoadingView: View {
     let onCancel: () -> Void
 
     var body: some View {
-        let _ = interfaceLanguage
         VStack(spacing: 0) {
             CustomDownloadHeaderView(
                 productId: productId,
@@ -543,7 +537,7 @@ private struct NavigationCustomDownloadLoadingView: View {
                 }
 
                 VStack(spacing: 6) {
-                    Text(AppLocalized("正在获取包信息"))
+                    Text("Fetching package information")
                         .font(.system(size: 15, weight: .semibold))
                         .foregroundColor(.primary.opacity(0.9))
 
@@ -554,16 +548,16 @@ private struct NavigationCustomDownloadLoadingView: View {
                             .multilineTextAlignment(.center)
                             .lineLimit(2)
                     } else {
-                        Text(AppLocalized("正在解析依赖与包清单…"))
+                        Text("Resolving dependencies and package manifests…")
                             .font(.system(size: 12))
                             .foregroundColor(.secondary.opacity(0.8))
                     }
                 }
 
                 VStack(alignment: .leading, spacing: 6) {
-                    LoadingStageRow(title: AppLocalized("解析版本信息"))
-                    LoadingStageRow(title: AppLocalized("下载产品清单"))
-                    LoadingStageRow(title: AppLocalized("展开依赖与可选模块"))
+                    LoadingStageRow(title: "Parse version information")
+                    LoadingStageRow(title: "Download product manifest")
+                    LoadingStageRow(title: "Expand dependencies and optional modules")
                 }
                 .padding(.horizontal, 20)
                 .padding(.vertical, 10)
@@ -597,7 +591,7 @@ private struct NavigationCustomDownloadLoadingView: View {
             idealHeight: CustomDownloadPageConstants.idealHeight,
             maxHeight: CustomDownloadPageConstants.maxHeight
         )
-        .navigationTitle(AppLocalized("自定义下载"))
+        .navigationTitle("Custom Download")
     }
 }
 
@@ -618,7 +612,6 @@ private struct LoadingStageRow: View {
 }
 
 private struct NavigationCustomDownloadErrorView: View {
-    @StorageValue(\.interfaceLanguage) private var interfaceLanguage
     let productId: String
     let version: String
     let productIcon: NSImage?
@@ -627,7 +620,6 @@ private struct NavigationCustomDownloadErrorView: View {
     let onBack: () -> Void
 
     var body: some View {
-        let _ = interfaceLanguage
         VStack(spacing: 0) {
             CustomDownloadHeaderView(
                 productId: productId,
@@ -647,7 +639,7 @@ private struct NavigationCustomDownloadErrorView: View {
                 }
 
                 VStack(spacing: 8) {
-                    Text(AppLocalized("加载失败"))
+                    Text("Loading failed")
                         .font(.system(size: 16, weight: .semibold))
 
                     Text(errorMessage)
@@ -657,7 +649,7 @@ private struct NavigationCustomDownloadErrorView: View {
                         .frame(maxWidth: 420)
                         .textSelection(.enabled)
 
-                    Text(AppLocalized("提示：请检查网络连接或尝试返回重新选择版本"))
+                    Text("Tip: Check your network connection or go back and select the version again")
                         .font(.system(size: 11))
                         .foregroundColor(.secondary.opacity(0.7))
                         .multilineTextAlignment(.center)
@@ -689,7 +681,7 @@ private struct NavigationCustomDownloadErrorView: View {
             idealHeight: CustomDownloadPageConstants.idealHeight,
             maxHeight: CustomDownloadPageConstants.maxHeight
         )
-        .navigationTitle(AppLocalized("自定义下载"))
+        .navigationTitle("Custom Download")
     }
 }
 
@@ -704,11 +696,11 @@ private enum CustomPackageFilter: String, CaseIterable, Identifiable {
 
     var title: String {
         switch self {
-        case .required: return AppLocalized("必需")
-        case .optional: return AppLocalized("可选")
-        case .core: return AppLocalized("核心包")
-        case .nonCore: return AppLocalized("非核心包")
-        case .selectedOnly: return AppLocalized("仅已选")
+        case .required: return "Required"
+        case .optional: return "Optional"
+        case .core: return "Core package"
+        case .nonCore: return "Non-core package"
+        case .selectedOnly: return "Selected only"
         }
     }
 
@@ -767,7 +759,6 @@ private struct CustomFilterChip: View {
 }
 
 private struct CustomDownloadFilterBar: View {
-    @StorageValue(\.interfaceLanguage) private var interfaceLanguage
     @Binding var searchText: String
     @Binding var activeFilters: Set<CustomPackageFilter>
     let visibleCount: Int
@@ -780,14 +771,13 @@ private struct CustomDownloadFilterBar: View {
     }
 
     var body: some View {
-        let _ = interfaceLanguage
         VStack(spacing: 10) {
             HStack(spacing: 8) {
                 Image(systemName: "magnifyingglass")
                     .font(.system(size: 13))
                     .foregroundColor(.secondary)
 
-                TextField(AppLocalized("搜索包名、版本、类型"), text: $searchText)
+                TextField("Search package name, version, or type", text: $searchText)
                     .textFieldStyle(.plain)
                     .font(.system(size: 13))
 
@@ -797,7 +787,7 @@ private struct CustomDownloadFilterBar: View {
                             .foregroundColor(.secondary)
                     }
                     .buttonStyle(.plain)
-                    .accessibilityLabel(AppLocalized("清除搜索"))
+                    .accessibilityLabel("Clear search")
                 }
             }
             .padding(.horizontal, 10)
@@ -813,7 +803,7 @@ private struct CustomDownloadFilterBar: View {
 
             HStack(spacing: 4) {
                 CustomFilterChip(
-                    title: AppLocalized("全部"),
+                    title: "All",
                     icon: "square.grid.2x2",
                     isActive: activeFilters.isEmpty,
                     onTap: {
@@ -836,7 +826,7 @@ private struct CustomDownloadFilterBar: View {
                 Spacer(minLength: 8)
 
                 if hasFilters {
-                    Button(AppLocalized("清除筛选")) {
+                    Button("Clear filters") {
                         withAnimation(.easeInOut(duration: 0.15)) {
                             searchText = ""
                             activeFilters.removeAll()
@@ -848,21 +838,21 @@ private struct CustomDownloadFilterBar: View {
             }
 
             HStack(spacing: 12) {
-                Text(AppLocalized("Showing \(visibleCount) / \(totalCount) packages"))
+                Text("Showing \(visibleCount) / \(totalCount) packages")
                     .foregroundColor(.secondary)
                     .monospacedDigit()
 
                 Spacer(minLength: 12)
 
-                Button(AppLocalized("全选当前"), action: onSelectAllVisible)
+                Button("Select All Visible", action: onSelectAllVisible)
                     .buttonStyle(.borderless)
                     .disabled(visibleCount == 0)
-                    .help(AppLocalized("选中当前筛选下可见的全部包"))
+                    .help("Select all packages visible under current filters")
 
-                Button(AppLocalized("取消可选"), action: onClearAllSelection)
+                Button("Deselect Optional", action: onClearAllSelection)
                     .buttonStyle(.borderless)
                     .foregroundColor(.secondary)
-                    .help(AppLocalized("保留必需包和已下载包"))
+                    .help("Keep required and downloaded packages selected")
             }
             .font(.system(size: 11))
         }
@@ -896,7 +886,6 @@ private struct CustomDownloadFilterBar: View {
 }
 
 private struct NavigationCustomPackageSelectorView: View {
-    @StorageValue(\.interfaceLanguage) private var interfaceLanguage
     @State private var selectedPackages: Set<UUID> = []
     @State private var showCopiedAlert = false
     @State private var isDownloading = false
@@ -921,7 +910,6 @@ private struct NavigationCustomPackageSelectorView: View {
     let onInstalledProduct: () -> Void
 
     var body: some View {
-        let _ = interfaceLanguage
         let grouped = filteredDependencies
         let selectedStats = selectedStatsByDependency
 
@@ -1011,7 +999,7 @@ private struct NavigationCustomPackageSelectorView: View {
             idealHeight: CustomDownloadPageConstants.idealHeight,
             maxHeight: CustomDownloadPageConstants.maxHeight
         )
-        .navigationTitle(AppLocalized("自定义下载"))
+        .navigationTitle("Custom Download")
         .onAppear {
             initializeSelectionIfNeeded()
             scanDownloadedPackagesIfNeeded()
@@ -1026,7 +1014,7 @@ private struct NavigationCustomPackageSelectorView: View {
                 HStack(spacing: 6) {
                     Image(systemName: "checkmark.circle.fill")
                         .foregroundColor(.green)
-                    Text(AppLocalized("已复制"))
+                    Text("Copied")
                         .font(.system(size: 13, weight: .medium))
                         .foregroundColor(.primary)
                 }
@@ -1368,7 +1356,6 @@ private struct NavigationCustomPackageSelectorView: View {
 }
 
 private struct DependencySection: View {
-    @StorageValue(\.interfaceLanguage) private var interfaceLanguage
     let productId: String
     let dependency: DependenciesToDownload
     let visiblePackages: [Package]
@@ -1398,15 +1385,14 @@ private struct DependencySection: View {
 
     private var platformTitle: String {
         switch dependency.platform.lowercased() {
-        case "macarm64": return AppLocalized("Apple Silicon")
-        case "macuniversal": return AppLocalized("通用")
-        case "osx10", "osx10-64": return AppLocalized("Intel")
+        case "macarm64": return "Apple Silicon"
+        case "macuniversal": return "General"
+        case "osx10", "osx10-64": return "Intel"
         default: return dependency.platform
         }
     }
 
     var body: some View {
-        let _ = interfaceLanguage
         VStack(alignment: .leading, spacing: 0) {
             header
 
@@ -1417,23 +1403,23 @@ private struct DependencySection: View {
                     }
 
                     HStack(spacing: 12) {
-                        Text(AppLocalized("包清单"))
+                        Text("Package list")
                             .foregroundColor(.secondary)
 
                         Spacer(minLength: 8)
 
-                        Button(AppLocalized("全选此组")) {
+                        Button("Select All in Group") {
                             onSelectGroup(dependency.sapCode)
                         }
                         .buttonStyle(.borderless)
-                        .help(AppLocalized("选中该依赖下所有包"))
+                        .help("Select all packages under this dependency")
 
-                        Button(AppLocalized("取消可选")) {
+                        Button("Deselect Optional") {
                             onClearGroup(dependency.sapCode)
                         }
                         .buttonStyle(.borderless)
                         .foregroundColor(.secondary)
-                        .help(AppLocalized("保留此组的必需包和已下载包"))
+                        .help("Keep required and downloaded packages in this group selected")
                     }
                     .font(.system(size: 11))
                 }
@@ -1503,7 +1489,7 @@ private struct DependencySection: View {
                     }
 
                     HStack(spacing: 8) {
-                        Text(isMainProduct ? AppLocalized("主产品") : AppLocalized("依赖组件"))
+                        Text(isMainProduct ? "Main product" : "Dependencies")
                             .foregroundColor(isMainProduct ? .accentColor : .secondary)
 
                         if !platformTitle.isEmpty {
@@ -1520,12 +1506,12 @@ private struct DependencySection: View {
                 Spacer(minLength: 12)
 
                 VStack(alignment: .trailing, spacing: 6) {
-                    Text(AppLocalized("Selected \(selectedCount) / \(dependency.packages.count) packages"))
+                    Text("Selected \(selectedCount) / \(dependency.packages.count) packages")
                         .font(.system(size: 11))
                         .foregroundColor(.secondary)
 
                     HStack(alignment: .firstTextBaseline, spacing: 6) {
-                        Text(AppLocalized("需下载"))
+                        Text("To download")
                             .font(.system(size: 10))
                             .foregroundColor(.secondary)
                         Text(groupSizeText)
@@ -1543,8 +1529,8 @@ private struct DependencySection: View {
         }
         .buttonStyle(.plain)
         .disabled(isForceExpanded)
-        .help(isForceExpanded ? AppLocalized("筛选激活时无法折叠") : (effectiveCollapsed ? AppLocalized("展开") : AppLocalized("折叠")))
-        .accessibilityValue(effectiveCollapsed ? AppLocalized("已收起") : AppLocalized("已展开"))
+        .help(isForceExpanded ? "Cannot collapse while filters are active" : (effectiveCollapsed ? "Expand" : "Collapse"))
+        .accessibilityValue(effectiveCollapsed ? "Collapsed" : "Expanded")
     }
 
     private var buildGuidButton: some View {
@@ -1568,8 +1554,8 @@ private struct DependencySection: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .help(String(format: AppLocalized("复制 buildGuid: %@"), dependency.buildGuid))
-        .accessibilityLabel(AppLocalized("复制 buildGuid"))
+        .help(String(format: "Copy buildGuid: %1$@", dependency.buildGuid))
+        .accessibilityLabel("Copy buildGuid")
         .accessibilityValue(dependency.buildGuid)
     }
 
@@ -1580,7 +1566,6 @@ private struct DependencySection: View {
 }
 
 private struct CustomDownloadActionBar: View {
-    @StorageValue(\.interfaceLanguage) private var interfaceLanguage
     let selectedCount: Int
     let totalCount: Int
     let downloadCount: Int
@@ -1592,23 +1577,22 @@ private struct CustomDownloadActionBar: View {
     let onStartDownload: () -> Void
 
     var body: some View {
-        let _ = interfaceLanguage
         HStack(spacing: 16) {
             VStack(alignment: .leading, spacing: 5) {
                 HStack(alignment: .firstTextBaseline, spacing: 8) {
                     Text(totalSizeText)
                         .font(.system(size: 20, weight: .semibold))
                         .foregroundColor(.primary)
-                    Text(AppLocalized("\(downloadCount) packages to download"))
+                    Text("\(downloadCount) packages to download")
                         .font(.system(size: 11))
                         .foregroundColor(.secondary)
                 }
 
                 HStack(spacing: 8) {
-                    Text(AppLocalized("Selected \(selectedCount) / \(totalCount) packages"))
+                    Text("Selected \(selectedCount) / \(totalCount) packages")
                     if downloadedCount > 0 {
                         Text("·")
-                        Text(AppLocalized("\(downloadedCount) packages downloaded"))
+                        Text("\(downloadedCount) packages downloaded")
                     }
                 }
                 .font(.system(size: 11))
@@ -1618,7 +1602,7 @@ private struct CustomDownloadActionBar: View {
 
             Spacer(minLength: 12)
 
-            Button(AppLocalized("取消"), action: onCancel)
+            Button("Cancel", action: onCancel)
                 .buttonStyle(.bordered)
                 .controlSize(.large)
 
@@ -1630,7 +1614,7 @@ private struct CustomDownloadActionBar: View {
                     } else {
                         Image(systemName: "arrow.down")
                     }
-                    Text(isDownloading ? AppLocalized("正在下载...") : AppLocalized("开始下载"))
+                    Text(isDownloading ? "Downloading..." : "Start downloading")
                 }
                 .font(.system(size: 12, weight: .semibold))
                 .frame(minWidth: 100)
@@ -1649,13 +1633,11 @@ private struct CustomDownloadActionBar: View {
 }
 
 private struct CustomPackageEmptyView: View {
-    @StorageValue(\.interfaceLanguage) private var interfaceLanguage
     let hasFilters: Bool
     let totalCount: Int
     let onClearFilters: () -> Void
 
     var body: some View {
-        let _ = interfaceLanguage
         VStack(spacing: 14) {
             ZStack {
                 Circle()
@@ -1667,10 +1649,10 @@ private struct CustomPackageEmptyView: View {
             }
 
             VStack(spacing: 4) {
-                Text(hasFilters ? AppLocalized("没有匹配的包") : AppLocalized("暂无可下载的包"))
+                Text(hasFilters ? "No matching packages" : "No downloadable packages")
                     .font(.system(size: 14, weight: .semibold))
                 if hasFilters {
-                    Text(AppLocalized("\(totalCount) packages hidden by current filters"))
+                    Text("\(totalCount) packages hidden by current filters")
                         .font(.system(size: 12))
                         .foregroundColor(.secondary)
                 }
@@ -1688,7 +1670,6 @@ private struct CustomPackageEmptyView: View {
 }
 
 private struct NavigationEnhancedPackageRow: View {
-    @StorageValue(\.interfaceLanguage) private var interfaceLanguage
     let package: Package
     let isSelected: Bool
     let isDownloaded: Bool
@@ -1703,7 +1684,6 @@ private struct NavigationEnhancedPackageRow: View {
     }
 
     var body: some View {
-        let _ = interfaceLanguage
         HStack(alignment: .top, spacing: 10) {
             Button(action: {
                 guard !isLocked else { return }
@@ -1719,7 +1699,7 @@ private struct NavigationEnhancedPackageRow: View {
             .disabled(isLocked)
             .help(checkboxHelp)
             .accessibilityLabel(package.fullPackageName)
-            .accessibilityValue(isSelected ? AppLocalized("已选择") : AppLocalized("未选择"))
+            .accessibilityValue(isSelected ? "Selected" : "Not selected")
 
             VStack(alignment: .leading, spacing: 4) {
                 HStack(alignment: .firstTextBaseline, spacing: 8) {
@@ -1745,7 +1725,7 @@ private struct NavigationEnhancedPackageRow: View {
 
                 #if DEBUG
                 if !package.condition.isEmpty {
-                    Text(String(format: AppLocalized("条件: %@"), package.condition))
+                    Text(String(format: "Condition: %@", package.condition))
                         .font(.system(size: 10))
                         .foregroundColor(.secondary.opacity(0.8))
                         .textSelection(.enabled)
@@ -1773,8 +1753,8 @@ private struct NavigationEnhancedPackageRow: View {
                     .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
-            .help(AppLocalized("复制包信息"))
-            .accessibilityLabel(AppLocalized("复制包信息"))
+            .help("Copy package information")
+            .accessibilityLabel("Copy package information")
         }
         .padding(.horizontal, 14)
         .padding(.vertical, 6)
@@ -1847,15 +1827,15 @@ private struct NavigationEnhancedPackageRow: View {
             }
 
             if isDownloaded {
-                Label(AppLocalized("已下载"), systemImage: "checkmark.circle")
+                Label("Downloaded", systemImage: "checkmark.circle")
                     .foregroundColor(.green)
             }
 
             if !isRequiredPackage {
                 if package.isAdobeDownloaderPreselected {
-                    Text(AppLocalized("Adobe Downloader 预选"))
+                    Text("Adobe Downloader preselected")
                 } else if package.isDefaultSelected {
-                    Text(AppLocalized("默认选择"))
+                    Text("Default selection")
                 }
             }
         }
@@ -1875,11 +1855,11 @@ private struct NavigationEnhancedPackageRow: View {
 
     private var checkboxHelp: String {
         if isDownloaded {
-            return AppLocalized("此包已存在于离线源目录，无法取消选择")
+            return "This package already exists in the offline source directory and cannot be deselected"
         }
         if isRequiredPackage {
-            return AppLocalized("此包为必需包，无法取消选择")
+            return "This package is required and cannot be deselected."
         }
-        return AppLocalized("点击切换选择状态")
+        return "Click to switch selection status"
     }
 }

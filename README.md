@@ -30,7 +30,7 @@
 
 ## Install
 
-Download **`adobe-downloader-v3.3.2.dmg`** from [Releases](https://github.com/passs0/adobe-downloader/releases/latest) and drag `Adobe Downloader.app` to `/Applications`.
+Download **`adobe-downloader-v3.3.3.dmg`** from [Releases](https://github.com/passs0/adobe-downloader/releases/latest) and drag `Adobe Downloader.app` to `/Applications`.
 
 Or build from source:
 ```zsh

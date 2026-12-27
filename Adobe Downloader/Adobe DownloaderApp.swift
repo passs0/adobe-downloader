@@ -63,10 +63,8 @@ struct Adobe_DownloaderApp: App {
                 }
                 .sheet(isPresented: $showSettingsView) {
                     CustomSettingsView()
-                        .environment(\.locale, storage.interfaceLocale)
                         .interactiveDismissDisabled(false)
                 }
-                .environment(\.locale, storage.interfaceLocale)
         }
         .defaultSize(width: 960, height: 680)
         .windowStyle(.automatic)
@@ -74,7 +72,6 @@ struct Adobe_DownloaderApp: App {
         .commands {
             CommandGroup(after: .appInfo) {
                 CheckForUpdatesView()
-                    .environment(\.locale, storage.interfaceLocale)
 
                 Divider()
 

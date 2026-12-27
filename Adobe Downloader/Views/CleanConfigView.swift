@@ -1,3 +1,4 @@
+import ServiceManagement
 import SwiftUI
 
 struct CleanConfigView: View {
@@ -5,7 +6,6 @@ struct CleanConfigView: View {
     @State private var showAlert = false
     @State private var alertMessage = ""
     @State private var chipInfo: String = ""
-    @State private var helperStatus: PrivilegedHelperAdapter.HelperStatus = .noFound
 
     private static let systemBuild: String = {
         var size = 0
@@ -82,67 +82,47 @@ struct CleanConfigView: View {
         .onAppear {
             chipInfo = getChipInfo()
         }
-        .task {
-            PrivilegedHelperAdapter.shared.getHelperStatus { status in
-                helperStatus = status
-            }
-        }
     }
 
     private func cleanConfig() {
-        do {
-            let downloadsURL = try FileManager.default.url(
-                for: .downloadsDirectory,
-                in: .userDomainMask,
-                appropriateFor: nil,
-                create: false
-            )
-            let scriptURL = downloadsURL.appendingPathComponent("clean-config.sh")
+        Task {
+            do {
+                if let bundleID = Bundle.main.bundleIdentifier {
+                    UserDefaults.standard.removePersistentDomain(forName: bundleID)
+                    UserDefaults.standard.synchronize()
+                }
 
-            guard let scriptPath = Bundle.main.path(forResource: "clean-config", ofType: "sh"),
-                  let scriptContent = try? String(contentsOfFile: scriptPath, encoding: .utf8) else {
-                throw NSError(
-                    domain: "ScriptError",
-                    code: 1,
-                    userInfo: [NSLocalizedDescriptionKey: "Couldn’t read the reset script."]
-                )
-            }
-
-            try scriptContent.write(to: scriptURL, atomically: true, encoding: .utf8)
-            try FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: scriptURL.path)
-
-            if helperStatus == .installed {
-                PrivilegedHelperAdapter.shared.executeCommand("open -a Terminal \(scriptURL.path)") { output in
-                    if output.starts(with: "Error") {
-                        alertMessage = "Failed to reset configuration: \(output)"
-                        showAlert = true
-                    } else {
-                        DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
-                            exit(0)
-                        }
+                let fileManager = FileManager.default
+                if let appSupportURL = fileManager.urls(for: .applicationSupportDirectory, in: .userDomainMask).first {
+                    let appDir = appSupportURL.appendingPathComponent("Adobe Downloader", isDirectory: true)
+                    if fileManager.fileExists(atPath: appDir.path) {
+                        try fileManager.removeItem(at: appDir)
                     }
                 }
-            } else {
-                let terminalURL = URL(fileURLWithPath: "/System/Applications/Utilities/Terminal.app")
-                NSWorkspace.shared.open(
-                    [scriptURL],
-                    withApplicationAt: terminalURL,
-                    configuration: NSWorkspace.OpenConfiguration()
-                ) { _, error in
-                    if let error = error {
-                        alertMessage = "Failed to open Terminal: \(error.localizedDescription)"
-                        showAlert = true
-                        return
-                    }
 
-                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
-                        exit(0)
+                if let bundleID = Bundle.main.bundleIdentifier,
+                   let cachesURL = fileManager.urls(for: .cachesDirectory, in: .userDomainMask).first {
+                    let cacheDir = cachesURL.appendingPathComponent(bundleID, isDirectory: true)
+                    if fileManager.fileExists(atPath: cacheDir.path) {
+                        try? fileManager.removeItem(at: cacheDir)
                     }
                 }
+
+                let service = SMAppService.daemon(plistName: "\(HelperManager.machServiceName).plist")
+                if service.status == .enabled || service.status == .requiresApproval {
+                    try? await service.unregister()
+                }
+
+                await MainActor.run {
+                    AppDelegate.shouldTerminateImmediately = true
+                    NSApp.terminate(nil)
+                }
+            } catch {
+                await MainActor.run {
+                    alertMessage = "Failed to reset configuration: \(error.localizedDescription)"
+                    showAlert = true
+                }
             }
-        } catch {
-            alertMessage = "Failed to reset configuration: \(error.localizedDescription)"
-            showAlert = true
         }
     }
 }

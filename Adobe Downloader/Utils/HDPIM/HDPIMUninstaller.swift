@@ -89,9 +89,9 @@ private final class HDPIMUninstallProgressReporter {
 	func reportPackageSelection(packageCount: Int) {
 		let status: String
 		if packageCount > 0 {
-			status = String(format: AppLocalized("正在准备 %d 个 HDPIM 卸载包"), packageCount)
+			status = String(format: "Preparing HDPIM uninstall packages: %1$d", packageCount)
 		} else {
-			status = AppLocalized("未找到需要删除的包，正在更新 HDPIM 模块状态")
+			status = "No packages need to be removed. Updating HDPIM module status"
 		}
 		emit(0.055, status, force: true)
 	}
@@ -101,7 +101,7 @@ private final class HDPIMUninstallProgressReporter {
 		currentPackageWorkSize = 0
 		packageStartTime = ProcessInfo.processInfo.systemUptime
 		completedCommands = 0
-		emitPackageProgress(status: String(format: AppLocalized("正在卸载 %@ (%d/%d)"), package.packageName, index, total), force: true)
+		emitPackageProgress(status: String(format: "Uninstalling %1$@ (%2$d/%3$d)", package.packageName, index, total), force: true)
 	}
 
 	func packageWorkSize(for package: HDPIMNativePackageContext) -> Int64 {
@@ -117,7 +117,7 @@ private final class HDPIMUninstallProgressReporter {
 		self.completedCommands = completedCommands
 		let processedBytes = Int64(Double(size) * Double(completedCommands) / Double(max(totalCommands, 1)))
 		currentPackageWorkSize = min(max(processedBytes, currentPackageWorkSize), size)
-		emitPackageProgress(status: String(format: AppLocalized("正在卸载 %@... %d/%d 步"),
+		emitPackageProgress(status: String(format: "Uninstalling %1$@… Step %2$d/%3$d",
                                               package.packageName, completedCommands, totalCommands))
 	}
 
@@ -127,7 +127,7 @@ private final class HDPIMUninstallProgressReporter {
 		currentPackageId = nil
 		currentPackageWorkSize = 0
 		let elapsed = ProcessInfo.processInfo.systemUptime - packageStartTime
-		emitPackageProgress(status: String(format: AppLocalized("已完成 %@ 卸载（%d 步，耗时 %.1f 秒）"),
+		emitPackageProgress(status: String(format: "Uninstalled %1$@ (steps: %2$d, elapsed: %3$.1f s)",
                                               package.packageName, completedCommands, elapsed), force: true)
 	}
 
@@ -136,7 +136,7 @@ private final class HDPIMUninstallProgressReporter {
 	}
 
 	func reportFinished() {
-		emit(1.0, AppLocalized("卸载完成"), force: true)
+		emit(1.0, "Uninstall completed", force: true)
 	}
 
 	private func emitPackageProgress(status: String, force: Bool = false) {
@@ -756,17 +756,17 @@ enum UninstallError: Error, LocalizedError {
 	var errorDescription: String? {
 		switch self {
 		case .dependencyExists(let reason):
-			return reason.isEmpty ? AppLocalized("该产品仍被其他产品引用，不能卸载") : reason
+			return reason.isEmpty ? "This product is still referenced by other products and cannot be uninstalled" : reason
 		case .uwpReferenceExists(let reason):
-			return reason.isEmpty ? AppLocalized("该 UWP 产品仍被其他产品引用，不能卸载") : reason
+			return reason.isEmpty ? "This UWP product is still referenced by other products and cannot be uninstalled" : reason
 		case .noPackagesSelected:
-			return AppLocalized("没有找到可卸载的包")
+			return "No uninstallable packages found"
 		case .moduleNotInstalled:
-			return AppLocalized("所选模块未安装或已被移除")
+			return "The selected module is not installed or has already been removed"
 		case .missingUninstallPIMX(let value):
-			return String(format: AppLocalized("找不到卸载 PIMX: %@"), value)
+			return String(format: "Cannot find uninstall PIMX: %1$@", value)
 		case .conflictingProcesses(let processes):
-			return String(format: AppLocalized("检测到冲突进程，请先退出: %@"), processes.joined(separator: ", "))
+			return String(format: "Conflicting processes detected. Quit them first: %1$@", processes.joined(separator: ", "))
 		}
 	}
 }

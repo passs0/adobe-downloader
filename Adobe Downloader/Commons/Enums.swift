@@ -106,64 +106,64 @@ enum NetworkError: Error, LocalizedError {
     var errorDescription: String? {
         switch self {
             case .noConnection:
-                return AppLocalizedLegacy("网络无连接", value: "Network error", comment: "Network error")
+                return "No network connection"
             case .timeout:
-                return AppLocalizedLegacy("请求超时，请检查网络连接后重试", value: "请求超时，请检查网络连接后重试", comment: "Network timeout")
+                return "The request timed out. Check your network connection and try again."
             case .serverUnreachable(let server):
-                return String(format: AppLocalizedLegacy("无法连接到服务器: %@", value: "无法连接到服务器: %@",comment: "Server unreachable"), server)
+                return String(format: "Server unreachable: %@", server)
             case .invalidURL(let url):
-                return String(format: AppLocalizedLegacy("无效的URL: %@", value: "无效的URL: %@", comment: "Invalid URL"), url)
+                return String(format: "Invalid URL: %@", url)
             case .invalidRequest(let reason):
-                return String(format: AppLocalizedLegacy("无效的请求: %@", value: "无效的请求: %@", comment: "Invalid request"), reason)
+                return String(format: "Invalid request: %@", reason)
             case .invalidResponse:
-                return AppLocalizedLegacy("服务器响应无效", value: "服务器响应无效", comment: "Invalid response")
+                return "Invalid server response"
             case .invalidData(let detail):
-                return String(format: AppLocalizedLegacy("数据无效: %@", value: "数据无效: %@", comment: "Invalid data"), detail)
+                return String(format: "Invalid data: %@", detail)
             case .parsingError(let error, let context):
-                return String(format: AppLocalizedLegacy("解析错误: %@ - %@", value: "Parsing error: %@ - %@", comment: "Parsing error"), context, error.localizedDescription)
+                return String(format: "Parsing error: %1$@ - %2$@", context, error.localizedDescription)
             case .dataValidationError(let reason):
-                return String(format: AppLocalizedLegacy("数据验证失败: %@", value: "数据验证失败: %@", comment: "Data validation error"), reason)
+                return String(format: "Data validation failed: %@", reason)
             case .httpError(let code, let message):
-                return String(format: AppLocalizedLegacy("HTTP错误 %d: %@", value: "HTTP错误 %d: %@", comment: "HTTP error"), code, message ?? "")
+                return String(format: "HTTP error %1$d: %2$@", code, message ?? "")
             case .serverError(let code):
-                return String(format: AppLocalizedLegacy("服务器错误: %d", value: "服务器错误: %d", comment: "Server error"), code)
+                return String(format: "Server error: %d", code)
             case .clientError(let code):
-                return String(format: AppLocalizedLegacy("客户端错误: %d", value: "客户端错误: %d", comment: "Client error"), code)
+                return String(format: "Client error: %d", code)
             case .downloadError(let message, let error):
                 if let error = error {
-                    return String(format: AppLocalizedLegacy("下载错误, 错误原因: %@, %@", value: "%@: %@", comment: "Download error with cause"), message, error.localizedDescription)
+                    return String(format: "Download error: %1$@: %2$@", message, error.localizedDescription)
                 }
-                return AppLocalizedLegacy(message, value: message, comment: "Download error")
+                return message
             case .downloadCancelled:
-                return AppLocalizedLegacy("下载已取消", value: "下载已取消", comment: "Download cancelled")
+                return "Download cancelled"
             case .insufficientStorage(let needed, let available):
-                return String(format: AppLocalizedLegacy("存储空间不足: 需要 %lld字节, 可用 %lld字节", value: "存储空间不足: 需要 %lld字节, 可用 %lld字节", comment: "Insufficient storage"), needed, available)
+                return String(format: "Insufficient storage space (bytes): needed %1$lld, available %2$lld", needed, available)
             case .fileSystemError(let operation, let error):
                 if let error = error {
-                    return String(format: AppLocalizedLegacy("文件系统错误(%@): %@", value: "文件系统错误(%@): %@", comment: "File system error with cause"), operation, error.localizedDescription)
+                    return String(format: "File system error (%1$@): %2$@", operation, error.localizedDescription)
                 }
-                return String(format: AppLocalizedLegacy("文件系统错误: %@", value: "文件系统错误: %@", comment: "File system error"), operation)
+                return String(format: "File system error: %@", operation)
             case .fileExists(let path):
-                return String(format: AppLocalizedLegacy("文件已存在: %@", value: "文件已存在: %@", comment: "File exists"), path)
+                return String(format: "File exists: %@", path)
             case .fileNotFound(let path):
-                return String(format: AppLocalizedLegacy("文件不存在: %@", value: "文件不存在: %@", comment: "File not found"), path)
+                return String(format: "File not found: %@", path)
             case .filePermissionDenied(let path):
-                return String(format: AppLocalizedLegacy("文件访问权限被拒绝: %@", value: "文件访问权限被拒绝: %@", comment: "File permission denied"), path)
+                return String(format: "File permission denied: %@", path)
             case .applicationInfoError(let message, let error):
                 if let error = error {
-                    return String(format: AppLocalizedLegacy("应用信息错误(%@): %@", value: "应用信息错误(%@): %@", comment: "Application info error with cause"), message, error.localizedDescription)
+                    return String(format: "Application info error (%1$@): %2$@", message, error.localizedDescription)
                 }
-                return String(format: AppLocalizedLegacy("应用信息错误: %@", value: "应用信息错误: %@", comment: "Application info error"), message)
+                return String(format: "Application info error: %@", message)
             case .unsupportedPlatform(let platform):
-                return String(format: AppLocalizedLegacy("不支持的平台: %@", value: "不支持的平台: %@", comment: "Unsupported platform"), platform)
+                return String(format: "Unsupported platform: %@", platform)
             case .incompatibleVersion(let current, let required):
-                return String(format: AppLocalizedLegacy("版本不兼容: 当前版本 %@, 需要版本 %@", value: "版本不兼容: 当前版本 %@, 需要版本 %@", comment: "Incompatible version"), current, required)
+                return String(format: "Incompatible version: Current version %1$@, required version %2$@", current, required)
             case .cancelled:
-                return AppLocalizedLegacy("下载已取消", value: "下载已取消", comment: "Download cancelled")
+                return "Download cancelled"
             case .installError(let message):
-                return String(format: AppLocalizedLegacy("安装错误: %@", value: "安装错误: %@", comment: "Install error"), message)
+                return String(format: "Install error: %@", message)
             case .productNotFound:
-                return AppLocalizedLegacy("产品未找到", value: "产品未找到", comment: "Product not found")
+                return "Product not found"
         }
     }
     
@@ -336,31 +336,31 @@ enum DownloadStatus: Equatable, Codable {
     var description: String {
         switch self {
         case .waiting:
-            return AppLocalizedLegacy("等待中", value: "等待中", comment: "Download status waiting")
+            return "Waiting"
         case .preparing(let info):
-            return String(format: AppLocalizedLegacy("准备中: %@", value: "准备中: %@", comment: "Download status preparing"), info.message)
+            return String(format: "Preparing: %@", info.message)
         case .downloading(let info):
-            return String(format: AppLocalizedLegacy("正在下载 %@ (%d/%d)", value: "正在下载 %@ (%d/%d)", comment: "Download status downloading"),
+            return String(format: "Downloading %1$@ (%2$d/%3$d)",
                         info.fileName, info.currentPackageIndex + 1, info.totalPackages)
         case .paused(let info):
             switch info.reason {
             case .userRequested:
-                return AppLocalizedLegacy("已暂停", value: "已暂停", comment: "Download status paused")
+                return "Paused"
             case .networkIssue:
-                return AppLocalizedLegacy("网络中断", value: "网络中断", comment: "Download status network paused")
+                return "Network outage"
             case .systemSleep:
-                return AppLocalizedLegacy("系统休眠", value: "系统休眠", comment: "Download status system sleep")
+                return "System sleep"
             case .other(let reason):
-                return String(format: AppLocalizedLegacy("已暂停: %@", value: "已暂停: %@", comment: "Download status paused with reason"), reason)
+                return String(format: "Paused: %@", reason)
             }
         case .completed(let info):
-            return String(format: AppLocalizedLegacy("已完成 (用时: %@)", value: "已完成 (用时: %@)", comment: "Download status completed"),
+            return String(format: "Completed (Time: %@)",
                         info.totalTime.formatDuration())
         case .failed(let info):
-            return String(format: AppLocalizedLegacy("失败: %@", value: "失败: %@", comment: "Download status failed"),
+            return String(format: "Failed: %@",
                         info.message)
         case .retrying(let info):
-            return String(format: AppLocalizedLegacy("重试中 (%d/%d)", value: "重试中 (%d/%d)", comment: "Download status retrying"),
+            return String(format: "Retrying (%1$d/%2$d)",
                         info.attempt, info.maxAttempts)
         }
     }
@@ -472,7 +472,7 @@ private extension TimeInterval {
         let hours = Int(self / 3600)
         let minutes = Int((self.truncatingRemainder(dividingBy: 3600)) / 60)
         let seconds = Int(self.truncatingRemainder(dividingBy: 60))
-        return String(format: AppLocalizedLegacy("%02d:%02d:%02d", comment: ""), hours, minutes, seconds)
+        return String(format: "%1$02d:%2$02d:%3$02d", hours, minutes, seconds)
     }
 } 
 
@@ -495,29 +495,29 @@ enum CleanupOption: String, CaseIterable, Identifiable {
     var localizedName: String {
         switch self {
         case .adobeApps:
-            return AppLocalized("Adobe 应用程序")
+            return "Adobe Applications"
         case .adobeCreativeCloud:
-            return AppLocalized("Adobe Creative Cloud")
+            return "Adobe Creative Cloud"
         case .adobeUserData:
-            return AppLocalized("Adobe 用户数据")
+            return "Adobe user data"
         case .adobePreferences:
-            return AppLocalized("Adobe 偏好设置")
+            return "Adobe Preferences"
         case .adobeCaches:
-            return AppLocalized("Adobe 缓存文件")
+            return "Adobe Cache Files"
         case .adobeLicenses:
-            return AppLocalized("Adobe 许可文件")
+            return "Adobe License Files"
         case .adobeLogs:
-            return AppLocalized("Adobe 日志文件")
+            return "Adobe Log Files"
         case .adobeServices:
-            return AppLocalized("Adobe 服务")
+            return "Adobe Services"
         case .adobeKeychain:
-            return AppLocalized("Adobe 钥匙串")
+            return "Adobe Keychain"
         case .adobeGenuineService:
-            return AppLocalized("Adobe 正版验证服务")
+            return "Adobe Genuine Service"
         case .adobeHosts:
-            return AppLocalized("Adobe Hosts")
+            return "Adobe Hosts"
         case .c4dRedGiant:
-            return AppLocalized("C4D / Red Giant")
+            return "C4D / Red Giant"
         }
     }
 
@@ -1343,29 +1343,29 @@ enum CleanupOption: String, CaseIterable, Identifiable {
     var description: String {
         switch self {
         case .adobeApps:
-            return AppLocalized("删除所有已安装的 Adobe 应用程序（不包括 Adobe Downloader）")
+            return "Delete all installed Adobe applications (excluding Adobe Downloader)"
         case .adobeCreativeCloud:
-            return AppLocalized("删除 Adobe Creative Cloud 应用程序及其组件")
+            return "Delete Adobe Creative Cloud applications and components"
         case .adobeUserData:
-            return AppLocalized("删除当前用户目录中的 Adobe 支持数据、容器、WebKit 和共享数据")
+            return "Delete Adobe support data, containers, WebKit data, and shared data from the current user directory"
         case .adobePreferences:
-            return AppLocalized("删除 Adobe 应用程序的偏好设置文件（不包括 Adobe Downloader）")
+            return "Delete Adobe application preferences (excluding Adobe Downloader)"
         case .adobeCaches:
-            return AppLocalized("删除 Adobe 应用程序的缓存文件（不包括 Adobe Downloader）")
+            return "Delete Adobe application cache files (excluding Adobe Downloader)"
         case .adobeLicenses:
-            return AppLocalized("删除 Adobe 许可和激活相关文件")
+            return "Delete Adobe license and activation related files"
         case .adobeLogs:
-            return AppLocalized("删除 Adobe 应用程序的日志文件（不包括 Adobe Downloader）")
+            return "Delete Adobe application log files (excluding Adobe Downloader)"
         case .adobeServices:
-            return AppLocalized("停止并删除 Adobe 相关服务")
+            return "Stop and delete Adobe related services"
         case .adobeKeychain:
-            return AppLocalized("删除钥匙串中的 Adobe 相关条目")
+            return "Delete Adobe related entries in the keychain"
         case .adobeGenuineService:
-            return AppLocalized("删除 Adobe 正版验证服务及其组件")
+            return "Delete Adobe Genuine Service and its components"
         case .adobeHosts:
-            return AppLocalized("清理 hosts 文件中的 Adobe 相关条目")
+            return "Clean up Adobe-related entries in the hosts file"
         case .c4dRedGiant:
-            return AppLocalized("停止并删除 Cinema 4D、Maxon 和 Red Giant 相关残留")
+            return "Stop and remove Cinema 4D, Maxon, and Red Giant related leftovers"
         }
     }
 }

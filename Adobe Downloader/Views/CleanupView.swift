@@ -113,7 +113,7 @@ final class CleanupViewModel: ObservableObject {
         let options = selectedOptions
         isPreparingPlan = true
         prepareProgress = 0
-        prepareMessage = AppLocalized("正在生成清理计划…")
+        prepareMessage = "Generating cleanup plan…"
 
         Task.detached(priority: .userInitiated) { [planner] in
             let plan = planner.makePlan(for: options) { progress in
@@ -126,7 +126,7 @@ final class CleanupViewModel: ObservableObject {
             await MainActor.run {
                 self.isPreparingPlan = false
                 self.prepareProgress = 1
-                self.prepareMessage = AppLocalized("清理计划生成完成")
+                self.prepareMessage = "Cleanup plan generated"
                 #if DEBUG
                 self.cleanupPlan = plan
                 self.planItems = plan.items
@@ -171,12 +171,12 @@ final class CleanupViewModel: ObservableObject {
             timestamp: Date(),
             command: "[Cleanup][Context] userHome=\(plan.context.userHome) uid=\(plan.context.userUID) loginKeychain=\(plan.context.loginKeychain)",
             status: .success,
-            message: AppLocalized("清理计划已生成")
+            message: "Cleanup plan generated"
         ))
         #endif
 
         guard !planItems.isEmpty else {
-            finishCleanup(message: AppLocalized("未发现可清理项目"))
+            finishCleanup(message: "No cleanable items found")
             return
         }
 
@@ -195,7 +195,7 @@ final class CleanupViewModel: ObservableObject {
         let estimatedText = ByteCountFormatter.string(fromByteCount: estimatedCleanupSize, countStyle: .file)
         let releasedText = ByteCountFormatter.string(fromByteCount: releasedCleanupSize, countStyle: .file)
         if estimatedCleanupSize > 0 || releasedCleanupSize > 0 {
-            alertMessage = AppLocalized("\(message)\nEstimated to free: \(estimatedText)\nActually freed: \(releasedText)")
+            alertMessage = "\(message)\nEstimated to free: \(estimatedText)\nActually freed: \(releasedText)"
         } else {
             alertMessage = message
         }
@@ -207,13 +207,13 @@ final class CleanupViewModel: ObservableObject {
     private func executeNextCommand() {
         guard currentCommandIndex < planItems.count else {
             DispatchQueue.main.async {
-                self.finishCleanup(message: self.isCancelled ? AppLocalized("清理已取消") : AppLocalized("清理完成"))
+                self.finishCleanup(message: self.isCancelled ? "Cleanup cancelled" : "Cleanup completed")
             }
             return
         }
 
         if isCancelled {
-            DispatchQueue.main.async { self.finishCleanup(message: AppLocalized("清理已取消")) }
+            DispatchQueue.main.async { self.finishCleanup(message: "Cleanup cancelled") }
             return
         }
 
@@ -232,7 +232,7 @@ final class CleanupViewModel: ObservableObject {
             guard let self else { return }
             if let index = self.cleanupLogs.lastIndex(where: { $0.id == runningLog.id }) {
                 DispatchQueue.main.async {
-                    self.cleanupLogs[index] = CleanupLog(timestamp: Date(), command: item.debugSummary, status: .error, message: self.failureMessage(for: item, output: AppLocalized("执行超时")))
+                    self.cleanupLogs[index] = CleanupLog(timestamp: Date(), command: item.debugSummary, status: .error, message: self.failureMessage(for: item, output: "Execution timed out"))
                     self.currentCommandIndex += 1
                     self.executeNextCommand()
                 }
@@ -246,7 +246,7 @@ final class CleanupViewModel: ObservableObject {
             DispatchQueue.main.async {
                 if let index = self.cleanupLogs.lastIndex(where: { $0.id == runningLog.id }) {
                     if self.isCancelled {
-                        self.cleanupLogs[index] = CleanupLog(timestamp: Date(), command: item.debugSummary, status: .cancelled, message: AppLocalized("已取消"))
+                        self.cleanupLogs[index] = CleanupLog(timestamp: Date(), command: item.debugSummary, status: .cancelled, message: "Cancelled")
                     } else {
                         let isSuccess = self.isExecutionSuccess(output)
                         let message: String
@@ -255,7 +255,7 @@ final class CleanupViewModel: ObservableObject {
                         } else if item.kind == .hosts {
                             message = output.trimmingCharacters(in: .whitespacesAndNewlines)
                         } else {
-                            message = AppLocalized("执行成功")
+                            message = "Execution successful"
                         }
                         self.cleanupLogs[index] = CleanupLog(timestamp: Date(), command: item.debugSummary, status: isSuccess ? .success : .error, message: message)
                     }
@@ -299,10 +299,10 @@ final class CleanupViewModel: ObservableObject {
 
     private func failureMessage(for item: CleanupPlanItem, output: String) -> String {
         #if DEBUG
-        return AppLocalized("Execution result: \(output)\nCommand: \(item.command)")
+        return "Execution result: \(output)\nCommand: \(item.command)"
         #else
         let title = CleanupLog.getCleanupDescription(for: item.debugSummary)
-        return AppLocalized("Execution failed: \(title)\nExecution result: \(output)\nCommand: \(item.command)")
+        return "Execution failed: \(title)\nExecution result: \(output)\nCommand: \(item.command)"
         #endif
     }
 
@@ -315,7 +315,6 @@ final class CleanupViewModel: ObservableObject {
 }
 
 struct CleanupView: View {
-    @StorageValue(\.interfaceLanguage) private var interfaceLanguage
     @ObservedObject var viewModel: CleanupViewModel
 
     init() {
@@ -342,7 +341,6 @@ struct CleanupView: View {
     }
 
     var body: some View {
-        let _ = interfaceLanguage
         VStack(alignment: .leading, spacing: 20) {
             optionsSection
             if viewModel.isPreparingPlan { preparePlanSection }
@@ -350,22 +348,22 @@ struct CleanupView: View {
             logSection
             actionBar
         }
-        .alert(AppLocalized("确认清理"), isPresented: $viewModel.showConfirmation) {
-            Button(AppLocalized("取消"), role: .cancel) { }
-            Button(AppLocalized("确定"), role: .destructive) { viewModel.prepareCleanup() }
+        .alert("Confirm Cleanup", isPresented: $viewModel.showConfirmation) {
+            Button("Cancel", role: .cancel) { }
+            Button("Confirm", role: .destructive) { viewModel.prepareCleanup() }
         } message: {
-            Text(AppLocalized("这将删除所选的 Adobe 相关文件，该操作不可撤销。清理过程不会影响 Adobe Downloader 的文件和下载数据。是否继续？"))
+            Text("This will delete the selected Adobe-related files. This operation cannot be undone. The cleanup process will not affect Adobe Downloader files and download data. Do you want to continue?")
         }
-        .alert(AppLocalized("需要全磁盘访问权限"), isPresented: $viewModel.showFullDiskAccessAlert) {
-            Button(AppLocalized("打开设置")) {
+        .alert("Full Disk Access Required", isPresented: $viewModel.showFullDiskAccessAlert) {
+            Button("Open Settings") {
                 FullDiskAccessPermission.openSettings()
             }
-            Button(AppLocalized("继续清理"), role: .destructive) {
+            Button("Continue Cleanup", role: .destructive) {
                 viewModel.continueCleanupWithoutFullDiskAccess()
             }
-            Button(AppLocalized("取消"), role: .cancel) { }
+            Button("Cancel", role: .cancel) { }
         } message: {
-            Text(AppLocalized("未授权时，Containers、Group Containers、Documents 等用户受保护目录可能清理失败。请将 Adobe Downloader 与 Helper 加入全磁盘访问，授权后重新启动 Adobe Downloader 或重新启用 Helper。"))
+            Text("Without permission, cleanup may fail for protected user directories such as Containers, Group Containers, and Documents. Grant Full Disk Access to both Adobe Downloader and Helper, then restart Adobe Downloader or re-enable Helper.")
         }
         #if DEBUG
         .sheet(isPresented: $viewModel.showDebugPlanConfirmation) {
@@ -383,14 +381,14 @@ struct CleanupView: View {
         }
         #endif
         .alert(isPresented: $viewModel.showAlert) {
-            Alert(title: Text(AppLocalized("清理结果")), message: Text(viewModel.alertMessage), dismissButton: .default(Text(AppLocalized("确定"))))
+            Alert(title: Text("Cleanup Results"), message: Text(viewModel.alertMessage), dismissButton: .default(Text("Confirm")))
         }
     }
 
     private var preparePlanSection: some View {
-        SettingSection(AppLocalized("生成清理计划")) {
+        SettingSection("Generate cleanup plan") {
             VStack(spacing: 0) {
-                SettingRow(title: AppLocalized("正在扫描残留"), icon: "magnifyingglass", iconTint: .blue) {
+                SettingRow(title: "Scanning leftovers", icon: "magnifyingglass", iconTint: .blue) {
                     HStack(spacing: 8) {
                         ProgressView()
                             .scaleEffect(0.7)
@@ -434,8 +432,8 @@ struct CleanupView: View {
 
     private var optionsSection: some View {
         SettingSection(
-            AppLocalized("选择清理内容"),
-            footer: AppLocalized("清理过程不会影响 Adobe Downloader 的文件和下载数据")
+            "Select cleanup items",
+            footer: "Cleanup will not affect Adobe Downloader files or download data"
         ) {
             ForEach(Array(CleanupOption.allCases.enumerated()), id: \.element.id) { index, option in
                 CleanupOptionRow(
@@ -453,9 +451,9 @@ struct CleanupView: View {
     }
 
     private var progressSection: some View {
-        SettingSection(AppLocalized("清理进度")) {
+        SettingSection("Cleanup progress") {
             VStack(spacing: 0) {
-                SettingRow(title: AppLocalized("当前进度"), icon: "arrow.triangle.2.circlepath", iconTint: .blue) {
+                SettingRow(title: "Current progress", icon: "arrow.triangle.2.circlepath", iconTint: .blue) {
                     HStack(spacing: 8) {
                         Text("\(viewModel.currentCommandIndex)/\(viewModel.totalCommands)")
                             .font(.system(size: 12, weight: .semibold)).monospacedDigit().foregroundColor(.secondary)
@@ -500,7 +498,7 @@ struct CleanupView: View {
     }
 
     private var logSection: some View {
-        SettingSection(AppLocalized("执行日志")) {
+        SettingSection("Execution logs") {
             VStack(spacing: 0) {
                 Button(action: { withAnimation(.easeInOut(duration: 0.2)) { viewModel.isLogExpanded.toggle() } }) {
                     HStack(spacing: 8) {
@@ -508,15 +506,15 @@ struct CleanupView: View {
                             RoundedRectangle(cornerRadius: 5).fill(Color.indigo.opacity(0.14)).frame(width: 22, height: 22)
                             Image(systemName: "terminal.fill").font(.system(size: 11, weight: .medium)).foregroundColor(.indigo)
                         }
-                        Text(AppLocalized("最近日志")).font(.system(size: 13)).foregroundColor(.primary.opacity(0.9))
+                        Text("Recent logs").font(.system(size: 13)).foregroundColor(.primary.opacity(0.9))
                         if viewModel.isPreparingPlan {
-                            SettingsStatusChip(icon: "circle.fill", text: AppLocalized("生成中"), tint: .blue)
+                            SettingsStatusChip(icon: "circle.fill", text: "Generating", tint: .blue)
                         }
                         if viewModel.isProcessing {
-                            SettingsStatusChip(icon: "circle.fill", text: AppLocalized("执行中"), tint: .green)
+                            SettingsStatusChip(icon: "circle.fill", text: "Running", tint: .green)
                         }
                         Spacer()
-                        Text(viewModel.isLogExpanded ? AppLocalized("收起") : AppLocalized("展开"))
+                        Text(viewModel.isLogExpanded ? "Collapse" : "Expand")
                             .font(.system(size: 11)).foregroundColor(.blue)
                         Image(systemName: viewModel.isLogExpanded ? "chevron.down" : "chevron.right")
                             .font(.system(size: 10)).foregroundColor(.secondary)
@@ -604,7 +602,6 @@ struct CleanupView: View {
 
 #if DEBUG
 private struct DebugCleanupPlanSheet: View {
-    @StorageValue(\.interfaceLanguage) private var interfaceLanguage
     let items: [CleanupPlanItem]
     let estimatedBytes: Int64
     let onCancel: () -> Void
@@ -615,13 +612,12 @@ private struct DebugCleanupPlanSheet: View {
     }
 
     var body: some View {
-        let _ = interfaceLanguage
         VStack(alignment: .leading, spacing: 14) {
             HStack {
                 VStack(alignment: .leading, spacing: 4) {
-                    Text(AppLocalized("确认清理计划"))
+                    Text("Confirm cleanup plan")
                         .font(.system(size: 16, weight: .semibold))
-                    Text(AppLocalized("Will run \(items.count) items, estimated to free \(estimatedText)"))
+                    Text("Will run \(items.count) items, estimated to free \(estimatedText)")
                         .font(.system(size: 12))
                         .foregroundColor(.secondary)
                 }
@@ -631,7 +627,7 @@ private struct DebugCleanupPlanSheet: View {
             ScrollView {
                 LazyVStack(alignment: .leading, spacing: 8) {
                     if items.isEmpty {
-                        Text(AppLocalized("未扫描到当前存在的路径；动态命令会在执行时处理。"))
+                        Text("No existing paths were found during scanning. Dynamic commands will handle them at execution time.")
                             .font(.system(size: 12))
                             .foregroundColor(.secondary)
                             .frame(maxWidth: .infinity, alignment: .leading)
@@ -664,9 +660,9 @@ private struct DebugCleanupPlanSheet: View {
 
             HStack {
                 Spacer()
-                Button(AppLocalized("取消"), action: onCancel)
+                Button("Cancel", action: onCancel)
                     .keyboardShortcut(.cancelAction)
-                Button(AppLocalized("确认清理"), role: .destructive, action: onConfirm)
+                Button("Confirm Cleanup", role: .destructive, action: onConfirm)
                     .keyboardShortcut(.defaultAction)
                     .disabled(items.isEmpty)
             }
@@ -678,7 +674,6 @@ private struct DebugCleanupPlanSheet: View {
 #endif
 
 private struct CleanupOptionRow: View {
-    @StorageValue(\.interfaceLanguage) private var interfaceLanguage
     let option: CleanupOption
     let isProcessing: Bool
     let previewItems: [CleanupPlanItem]
@@ -686,7 +681,6 @@ private struct CleanupOptionRow: View {
     @Binding var expandedOptions: Set<CleanupOption>
 
     var body: some View {
-        let _ = interfaceLanguage
         VStack(spacing: 0) {
             SettingRow(title: option.localizedName, subtitle: option.description, icon: option.icon, iconTint: option.tint) {
                 HStack(spacing: 8) {
@@ -722,14 +716,12 @@ private struct CleanupOptionRow: View {
 }
 
 struct CommandListView: View {
-    @StorageValue(\.interfaceLanguage) private var interfaceLanguage
     let option: CleanupOption
     let previewItems: [CleanupPlanItem]
 
     var body: some View {
-        let _ = interfaceLanguage
         VStack(alignment: .leading, spacing: 8) {
-            Text(AppLocalized("将执行的清理计划："))
+            Text("Cleanup plan to execute:")
                 .font(.system(size: 12, weight: .medium)).foregroundColor(.secondary)
                 .padding(.top, 2).padding(.horizontal, 12)
 
@@ -744,7 +736,7 @@ struct CommandListView: View {
                         .cornerRadius(6)
                 }
                 if previewItems.isEmpty {
-                    Text(AppLocalized("未扫描到当前存在的路径；动态命令会在执行时处理。"))
+                    Text("No existing paths were found during scanning. Dynamic commands will handle them at execution time.")
                         .font(.system(size: 11))
                         .foregroundColor(.secondary)
                         .padding(.horizontal, 12)
@@ -758,16 +750,14 @@ struct CommandListView: View {
 }
 
 struct CurrentLogView: View {
-    @StorageValue(\.interfaceLanguage) private var interfaceLanguage
     let lastLog: CleanupLog
 
     var body: some View {
-        let _ = interfaceLanguage
         VStack(alignment: .leading, spacing: 4) {
             HStack(spacing: 8) {
                 Image(systemName: "arrow.triangle.turn.up.right.circle.fill")
                     .foregroundColor(.blue.opacity(0.8)).font(.system(size: 14))
-                Text(AppLocalized("当前执行：")).font(.system(size: 12, weight: .medium)).foregroundColor(.secondary)
+                Text("Current execution:").font(.system(size: 12, weight: .medium)).foregroundColor(.secondary)
             }
 
             Group {
@@ -790,14 +780,12 @@ struct CurrentLogView: View {
 }
 
 struct EmptyLogView: View {
-    @StorageValue(\.interfaceLanguage) private var interfaceLanguage
     var body: some View {
-        let _ = interfaceLanguage
         HStack {
             Spacer()
             VStack(spacing: 6) {
                 Image(systemName: "doc.text.magnifyingglass").font(.system(size: 20)).foregroundColor(.secondary.opacity(0.6))
-                Text(AppLocalized("暂无清理记录")).font(.system(size: 11)).foregroundColor(.secondary)
+                Text("No cleanup history").font(.system(size: 11)).foregroundColor(.secondary)
             }
             .padding(.vertical, 16)
             Spacer()

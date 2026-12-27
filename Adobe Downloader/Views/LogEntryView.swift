@@ -7,7 +7,6 @@
 import SwiftUI
 
 struct LogEntryView: View {
-    @StorageValue(\.interfaceLanguage) private var interfaceLanguage
     let log: CleanupLog
     @State private var showCopyButton = false
     
@@ -39,7 +38,6 @@ struct LogEntryView: View {
     }
 
     var body: some View {
-        let _ = interfaceLanguage
         HStack {
             Image(systemName: statusIconName)
                 .foregroundColor(statusColorValue)
@@ -68,7 +66,7 @@ struct LogEntryView: View {
                             .font(.system(size: 11))
                     }
                     .buttonStyle(.plain)
-                    .help(AppLocalized("复制完整错误信息"))
+                    .help("Copy full error message")
                 }
             } else {
                 Text(log.message)

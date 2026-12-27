@@ -378,7 +378,7 @@ class Package: Identifiable, ObservableObject, Codable {
     var hasUnknownDownloadSize: Bool { !downloaded && downloadSize <= 0 }
 
     var formattedSize: String {
-        hasUnknownDownloadSize ? AppLocalized("未知")
+        hasUnknownDownloadSize ? "Unknown"
             : ByteCountFormatter.string(fromByteCount: downloadSize, countStyle: .file)
     }
 

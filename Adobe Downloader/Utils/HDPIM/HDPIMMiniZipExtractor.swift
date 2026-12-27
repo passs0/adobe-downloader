@@ -49,29 +49,29 @@ enum HDPIMMiniZipError: Error, LocalizedError {
     var errorDescription: String? {
         switch self {
         case .openFailed(let path):
-            return String(format: AppLocalized("无法打开 ZIP 文件: %@"), path)
+            return String(format: "Unable to open ZIP file: %1$@", path)
         case .invalidEntry(let path):
-            return String(format: AppLocalized("ZIP 条目无效: %@"), path)
+            return String(format: "Invalid ZIP entry: %1$@", path)
         case .invalidEntryPath(let path):
-            return String(format: AppLocalized("ZIP 条目路径非法: %@"), path)
+            return String(format: "Illegal ZIP entry path: %1$@", path)
         case .openCurrentFileFailed(let path):
-            return String(format: AppLocalized("无法打开 ZIP 条目: %@"), path)
+            return String(format: "Unable to open ZIP entry: %1$@", path)
         case .readFailed(let path):
-            return String(format: AppLocalized("读取 ZIP 条目失败: %@"), path)
+            return String(format: "Failed to read ZIP entry: %1$@", path)
         case .writeFailed(let path):
-            return String(format: AppLocalized("写入解压文件失败: %@"), path)
+            return String(format: "Failed to write extracted file: %1$@", path)
         case .closeCurrentFileFailed(let path):
-            return String(format: AppLocalized("关闭 ZIP 条目失败: %@"), path)
+            return String(format: "Failed to close ZIP entry: %1$@", path)
         case .sizeMismatch(let path, let expected, let actual):
-            return String(format: AppLocalized("ZIP 条目大小不匹配: %@, expected=%llu, actual=%llu"), path, expected, actual)
+            return String(format: "ZIP entry size mismatch: %1$@, expected=%2$llu, actual=%3$llu", path, expected, actual)
         case .crcMismatch(let path, let expected, let actual):
-            return String(format: AppLocalized("ZIP 条目 CRC 不匹配: %@, expected=%08x, actual=%08x"), path, expected, actual)
+            return String(format: "ZIP entry CRC mismatch: %1$@, expected=%2$08x, actual=%3$08x", path, expected, actual)
         case .invalidSymlinkTarget(let path):
-            return String(format: AppLocalized("符号链接目标无效: %@"), path)
+            return String(format: "Invalid symlink target: %1$@", path)
         case .brokenSymlink(let path):
-            return String(format: AppLocalized("符号链接目标不存在: %@"), path)
+            return String(format: "Symlink target does not exist: %1$@", path)
         case .cancelled:
-            return AppLocalized("解压已取消")
+            return "Extraction cancelled"
         }
     }
 }

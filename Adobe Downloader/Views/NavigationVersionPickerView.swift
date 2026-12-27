@@ -63,11 +63,11 @@ enum VersionPickerFilter: String, CaseIterable, Identifiable {
 
     var title: String {
         switch self {
-        case .all: return AppLocalized("全部")
-        case .latest: return AppLocalized("各代最新")
-        case .downloaded: return AppLocalized("已下载")
-        case .installed: return AppLocalized("已安装")
-        case .hasDependencies: return AppLocalized("有依赖")
+        case .all: return "All"
+        case .latest: return "Latest"
+        case .downloaded: return "Downloaded"
+        case .installed: return "Installed"
+        case .hasDependencies: return "Dependencies"
         }
     }
 
@@ -94,7 +94,6 @@ struct VersionSizeEstimate: Equatable {
 }
 
 struct NavigationVersionPickerView: View {
-    @StorageValue(\.interfaceLanguage) private var interfaceLanguage
     @ObservedObject private var networkManager = globalNetworkManager
     @Environment(\.dismiss) private var dismiss
     @StorageValue(\.defaultLanguage) private var defaultLanguage
@@ -116,7 +115,6 @@ struct NavigationVersionPickerView: View {
     }
 
     var body: some View {
-        let _ = interfaceLanguage
         NavigationStack(path: $navigationPath) {
             VStack(spacing: 0) {
                 VersionPickerHeaderView(
@@ -216,7 +214,7 @@ struct NavigationVersionPickerView: View {
         return try await withCheckedThrowingContinuation { continuation in
             DispatchQueue.main.async {
                 let panel = NSOpenPanel()
-                panel.title = AppLocalized("选择保存位置")
+                panel.title = "Choose save location"
                 panel.canCreateDirectories = true
                 panel.canChooseDirectories = true
                 panel.canChooseFiles = false
@@ -323,7 +321,6 @@ struct NavigationVersionPickerView: View {
 }
 
 private struct VersionPickerHeaderView: View {
-    @StorageValue(\.interfaceLanguage) private var interfaceLanguage
     @ObservedObject private var networkManager = globalNetworkManager
     let productId: String
     let productIcon: NSImage?
@@ -332,7 +329,6 @@ private struct VersionPickerHeaderView: View {
     let onDismiss: () -> Void
 
     var body: some View {
-        let _ = interfaceLanguage
         VStack(spacing: 8) {
             HStack(spacing: 10) {
                 if let product = findProduct(id: productId) {
@@ -344,7 +340,7 @@ private struct VersionPickerHeaderView: View {
                             .font(.system(size: 15, weight: .semibold))
                             .foregroundColor(.primary.opacity(0.92))
                             .lineLimit(1)
-                        Text(AppLocalized("选择版本"))
+                        Text("Select version")
                             .font(.system(size: 11))
                             .foregroundColor(.secondary)
                     }
@@ -433,7 +429,7 @@ private struct VersionPickerHeaderView: View {
         .menuStyle(.borderlessButton)
         .menuIndicator(.hidden)
         .fixedSize()
-        .help(AppLocalized("切换下载架构"))
+        .help("Switch download architecture")
         .disabled(networkManager.isFetchingProducts)
     }
 
@@ -443,12 +439,10 @@ private struct VersionPickerHeaderView: View {
 }
 
 private struct VersionPickerFilterBar: View {
-    @StorageValue(\.interfaceLanguage) private var interfaceLanguage
     @Binding var searchText: String
     @Binding var activeFilter: VersionPickerFilter
 
     var body: some View {
-        let _ = interfaceLanguage
         VStack(spacing: 8) {
             searchField
             filterChips
@@ -464,7 +458,7 @@ private struct VersionPickerFilterBar: View {
                 .font(.system(size: 13))
                 .foregroundColor(.secondary.opacity(0.7))
 
-            TextField(AppLocalized("搜索版本号 / buildGuid"), text: $searchText)
+            TextField("Search version / buildGuid", text: $searchText)
                 .textFieldStyle(PlainTextFieldStyle())
                 .font(.system(size: 13))
 
@@ -508,13 +502,11 @@ private struct VersionPickerFilterBar: View {
 }
 
 private struct FilterChip: View {
-    @StorageValue(\.interfaceLanguage) private var interfaceLanguage
     let filter: VersionPickerFilter
     let isActive: Bool
     let onTap: () -> Void
 
     var body: some View {
-        let _ = interfaceLanguage
         Button(action: onTap) {
             HStack(spacing: 4) {
                 Image(systemName: filter.icon)
@@ -535,12 +527,11 @@ private struct FilterChip: View {
             )
         }
         .buttonStyle(.plain)
-        .help(filter == .latest ? AppLocalized("每个主版本仅显示最新版本") : filter.title)
+        .help(filter == .latest ? "Show only the latest release of each major version" : filter.title)
     }
 }
 
 private struct VersionListView: View {
-    @StorageValue(\.interfaceLanguage) private var interfaceLanguage
     let productId: String
     @Binding var searchText: String
     @Binding var activeFilter: VersionPickerFilter
@@ -560,7 +551,6 @@ private struct VersionListView: View {
     }
 
     var body: some View {
-        let _ = interfaceLanguage
         // visibleVersions 已按版本降序排列，最新标记以筛选前的完整列表为准。
         let latestVersionByMajor = cachedVersions.reduce(into: [Int: String]()) { latest, entry in
             let major = majorOf(entry.key)
@@ -591,8 +581,8 @@ private struct VersionListView: View {
                     if groups.isEmpty {
                         VersionPickerEmptyView(
                             hint: searchText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
-                                ? AppLocalized("当前筛选下暂无版本")
-                                : AppLocalized("No versions matching \"\(searchText)\""),
+                                ? "No versions match the current filters"
+                                : "No versions matching \"\(searchText)\"",
                             onReset: hasActiveFilters ? resetFilters : nil
                         )
                         .padding(.top, 40)
@@ -914,7 +904,6 @@ private struct VersionRow: View, Equatable {
 }
 
 private struct VersionHeader: View {
-    @StorageValue(\.interfaceLanguage) private var interfaceLanguage
     let version: String
     let info: Product.Platform
     let isExpanded: Bool
@@ -925,7 +914,6 @@ private struct VersionHeader: View {
     let onToggle: () -> Void
 
     var body: some View {
-        let _ = interfaceLanguage
         Button(action: onToggle) {
             HStack(spacing: 16) {
                 VersionInfo(
@@ -949,25 +937,23 @@ private struct VersionHeader: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .help(isExpanded ? AppLocalized("收起详情") : AppLocalized("展开详情"))
+        .help(isExpanded ? "Hide details" : "Show details")
     }
 }
 
 private struct VersionBuildDetails: View {
-    @StorageValue(\.interfaceLanguage) private var interfaceLanguage
     let info: Product.Platform
 
     var body: some View {
-        let _ = interfaceLanguage
         VStack(alignment: .leading, spacing: 8) {
-            Text(AppLocalized("构建信息"))
+            Text("Build information")
                 .font(.system(size: 12, weight: .medium))
                 .foregroundColor(.primary.opacity(0.85))
 
             if let languageSet = info.languageSet.first {
                 if !languageSet.productVersion.isEmpty {
                     HStack(spacing: 8) {
-                        Text(AppLocalized("完整版本"))
+                        Text("Full version")
                             .foregroundColor(.secondary)
                             .frame(width: 64, alignment: .leading)
                         Text(languageSet.productVersion)
@@ -978,7 +964,7 @@ private struct VersionBuildDetails: View {
                 }
 
                 HStack(spacing: 8) {
-                    Text(AppLocalized("平台"))
+                    Text("Platform")
                         .foregroundColor(.secondary)
                         .frame(width: 64, alignment: .leading)
                     Text(info.id)
@@ -997,7 +983,6 @@ private struct VersionBuildDetails: View {
 }
 
 private struct VersionDetails: View {
-    @StorageValue(\.interfaceLanguage) private var interfaceLanguage
     @ObservedObject private var networkManager = globalNetworkManager
     @StorageValue(\.defaultLanguage) private var defaultLanguage
 	let productId: String
@@ -1033,7 +1018,6 @@ private struct VersionDetails: View {
     }
 
     var body: some View {
-        let _ = interfaceLanguage
         let dependencies = displayedDependencies
         let unresolvedCount = dependencies.filter { !$0.isMatchPlatform }.count
 
@@ -1070,14 +1054,14 @@ private struct VersionDetails: View {
                         .padding(.top, 6)
                 } label: {
                     HStack(spacing: 6) {
-                        Text(AppLocalized("依赖组件"))
+                        Text("Dependencies")
                             .font(.system(size: 12, weight: .medium))
                         Text("\(dependencies.count)")
                             .font(.system(size: 11))
                             .foregroundColor(.secondary)
                         Spacer(minLength: 4)
                         if unresolvedCount > 0 {
-                            Label(AppLocalized("\(unresolvedCount) unresolved"), systemImage: "exclamationmark.triangle")
+                            Label("\(unresolvedCount) unresolved", systemImage: "exclamationmark.triangle")
                                 .font(.system(size: 10))
                                 .foregroundColor(.orange)
                         }
@@ -1096,7 +1080,7 @@ private struct VersionDetails: View {
                         .padding(.top, 8)
                 } label: {
                     HStack(spacing: 6) {
-                        Text(AppLocalized("可选模块"))
+                        Text("Optional modules")
                             .font(.system(size: 12, weight: .medium))
                         Text("\(info.modules.count)")
                             .font(.system(size: 11))
@@ -1128,7 +1112,7 @@ private struct VersionDetails: View {
     @MainActor
     private func preloadSize(for version: String) async {
         guard let snapshot = CatalogStore.shared.snapshot else {
-            sizeErrorMessage = AppLocalized("产品目录尚未加载")
+            sizeErrorMessage = "The product catalog has not loaded yet"
             return
         }
         let language = defaultLanguage
@@ -1153,7 +1137,7 @@ private struct VersionDetails: View {
             if size > 0 {
                 cachedPackageSizes[version] = VersionSizeEstimate(fullSize: size, deltaSize: nil)
             } else {
-                sizeErrorMessage = AppLocalized("未取得安装包大小")
+                sizeErrorMessage = "Package size unavailable"
             }
             return
         }
@@ -1172,7 +1156,7 @@ private struct VersionDetails: View {
                     .reduce(Int64(0)) { $0 + $1.downloadSize }
             }
             guard fullTotal > 0 else {
-                throw NetworkError.invalidData(AppLocalized("未取得可用的下载包大小"))
+                throw NetworkError.invalidData("No download package size is available")
             }
             let hasDelta = decision.dependencies.flatMap { $0.packages }.contains { $0.selectedDeltaPackage != nil }
             var deltaTotal: Int64? = nil
@@ -1270,7 +1254,6 @@ private struct VersionDetails: View {
 }
 
 private struct VersionDownloadSummaryView: View {
-    @StorageValue(\.interfaceLanguage) private var interfaceLanguage
     let productId: String
     let version: String
     @Binding var cachedPackageSizes: [String: VersionSizeEstimate]
@@ -1281,11 +1264,10 @@ private struct VersionDownloadSummaryView: View {
     let onCustomDownload: (String, Bool) -> Void
 
     var body: some View {
-        let _ = interfaceLanguage
         VStack(alignment: .leading, spacing: 12) {
             if let estimate = cachedPackageSizes[version], estimate.fullSize > 0 {
                 VStack(alignment: .leading, spacing: 6) {
-                    Text(estimate.deltaSize == nil ? AppLocalized("预计下载") : AppLocalized("全量包"))
+                    Text(estimate.deltaSize == nil ? "Estimated download size" : "Full package")
                         .font(.system(size: 11))
                         .foregroundColor(.secondary)
                     Text(ByteCountFormatter.string(fromByteCount: estimate.fullSize, countStyle: .file))
@@ -1294,7 +1276,7 @@ private struct VersionDownloadSummaryView: View {
                         .foregroundColor(.primary)
 
                     if let deltaSize = estimate.deltaSize {
-                        Text(String(format: AppLocalized("增量包 ~%@"), ByteCountFormatter.string(fromByteCount: deltaSize, countStyle: .file)))
+                        Text(String(format: "Delta package ~%@", ByteCountFormatter.string(fromByteCount: deltaSize, countStyle: .file)))
                             .font(.system(size: 11))
                             .foregroundColor(.secondary)
                     }
@@ -1331,12 +1313,12 @@ private struct VersionDownloadSummaryView: View {
                 HStack(spacing: 6) {
                     ProgressView()
                         .controlSize(.mini)
-                    Text(AppLocalized("计算中…"))
+                    Text("Calculating…")
                         .font(.system(size: 12))
                         .foregroundColor(.secondary)
                 }
             } else if let errorMessage {
-                Label(AppLocalized("计算失败"), systemImage: "exclamationmark.triangle")
+                Label("Calculation failed", systemImage: "exclamationmark.triangle")
                     .font(.system(size: 12, weight: .medium))
                     .foregroundColor(.orange)
                 Text(errorMessage)
@@ -1344,11 +1326,11 @@ private struct VersionDownloadSummaryView: View {
                     .foregroundColor(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
                     .textSelection(.enabled)
-                Button(AppLocalized("重试"), action: onRetry)
+                Button("Retry", action: onRetry)
                     .font(.system(size: 11))
                     .buttonStyle(.borderless)
             } else {
-                Text(AppLocalized("下载大小"))
+                Text("Download size")
                     .font(.system(size: 11))
                     .foregroundColor(.secondary)
                 Text("—")
@@ -1379,17 +1361,16 @@ private enum PendingUninstallAction: Identifiable, Equatable {
 	var title: String {
 		switch self {
 		case .product:
-			return AppLocalized("卸载产品")
+			return "Uninstall product"
 		case .modules(let moduleIds):
-			return moduleIds.count > 1 ? AppLocalized("移除多个模块") : AppLocalized("移除模块")
+			return moduleIds.count > 1 ? "Remove multiple modules" : "Remove module"
 		case .package:
-			return AppLocalized("卸载包")
+			return "Uninstall package"
 		}
 	}
 }
 
 private struct InstalledProductUninstallSection: View {
-	@StorageValue(\.interfaceLanguage) private var interfaceLanguage
 	let productId: String
 	let version: String
 	let info: Product.Platform
@@ -1419,7 +1400,7 @@ private struct InstalledProductUninstallSection: View {
 	}
 
 	private var packageCountText: String {
-		String(format: AppLocalized("%d 个包"), installedProduct.packages.count)
+		String(format: "Packages: %1$d", installedProduct.packages.count)
 	}
 
 	private var canSelectMultipleModules: Bool {
@@ -1428,8 +1409,8 @@ private struct InstalledProductUninstallSection: View {
 
 	private var selectedModuleCountText: String {
 		selectedModuleIds.isEmpty
-			? AppLocalized("未选择模块")
-			: String(format: AppLocalized("已选择 %d 个模块"), selectedModuleIds.count)
+			? "No module selected"
+			: String(format: "Selected modules: %1$d", selectedModuleIds.count)
 	}
 
 	private var selectableModuleIds: Set<String> {
@@ -1466,13 +1447,12 @@ private struct InstalledProductUninstallSection: View {
 	}
 
 	var body: some View {
-		let _ = interfaceLanguage
 		VStack(alignment: .leading, spacing: 10) {
 			HStack(spacing: 8) {
 				Image(systemName: "checkmark.seal.fill")
 					.font(.system(size: 12))
 					.foregroundColor(.green)
-				Text(AppLocalized("已安装"))
+				Text("Installed")
 					.font(.system(size: 12, weight: .semibold))
 					.foregroundColor(.primary.opacity(0.9))
 				Text(packageCountText)
@@ -1487,7 +1467,7 @@ private struct InstalledProductUninstallSection: View {
 						.textSelection(.enabled)
 				}
 				Spacer()
-                Toggle(AppLocalized("保留用户配置"), isOn: $preservingUserPreferences)
+                Toggle("Keep user preferences", isOn: $preservingUserPreferences)
                     .toggleStyle(.checkbox)
                     .font(.system(size: 11))
                     .fixedSize()
@@ -1495,7 +1475,7 @@ private struct InstalledProductUninstallSection: View {
 				Button(role: .destructive) {
 					pendingAction = .product
 				} label: {
-					Label(AppLocalized("卸载产品"), systemImage: "trash")
+					Label("Uninstall product", systemImage: "trash")
 				}
 				.buttonStyle(.bordered)
 				.controlSize(.small)
@@ -1514,7 +1494,7 @@ private struct InstalledProductUninstallSection: View {
 								}
 							} label: {
 								Label(
-									selectedModuleIds.count == installedModuleRows.count ? AppLocalized("清空") : AppLocalized("全选"),
+									selectedModuleIds.count == installedModuleRows.count ? "Clear" : "Select all",
 									systemImage: selectedModuleIds.count == installedModuleRows.count ? "checkmark.square.fill" : "square"
 								)
 							}
@@ -1531,7 +1511,7 @@ private struct InstalledProductUninstallSection: View {
 							Button(role: .destructive) {
 								pendingAction = .modules(selectedModuleIds.intersection(selectableModuleIds))
 							} label: {
-								Label(AppLocalized("移除选中"), systemImage: "minus.circle.fill")
+								Label("Remove selected", systemImage: "minus.circle.fill")
 							}
 							.buttonStyle(.bordered)
 							.controlSize(.small)
@@ -1570,7 +1550,7 @@ private struct InstalledProductUninstallSection: View {
 							Button(role: .destructive) {
 								pendingAction = .modules([module.id])
 							} label: {
-								Label(AppLocalized("移除"), systemImage: "minus.circle")
+								Label("Remove", systemImage: "minus.circle")
 							}
 							.buttonStyle(.borderless)
 							.controlSize(.small)
@@ -1621,7 +1601,7 @@ private struct InstalledProductUninstallSection: View {
 						Image(systemName: "shippingbox")
 							.font(.system(size: 10))
 							.foregroundColor(.secondary)
-						Text(AppLocalized("已安装包"))
+						Text("Installed packages")
 							.font(.system(size: 12, weight: .medium))
 							.foregroundColor(.primary.opacity(0.85))
 					}
@@ -1643,7 +1623,7 @@ private struct InstalledProductUninstallSection: View {
 			Alert(
 				title: Text(action.title),
 				message: Text(confirmMessage(for: action)),
-				primaryButton: .destructive(Text(AppLocalized("确认"))) {
+				primaryButton: .destructive(Text("Confirm")) {
 					startUninstall(action)
 				},
 				secondaryButton: .cancel()
@@ -1683,15 +1663,15 @@ private struct InstalledProductUninstallSection: View {
         let target: String
         switch action {
         case .product:
-            target = String(format: AppLocalized("将卸载 %@ %@。"), displayName, version)
+            target = String(format: "%1$@ %2$@ will be uninstalled.", displayName, version)
         case .modules(let moduleIds):
-            target = String(format: AppLocalized("Will uninstall modules: %@."), moduleIds.sorted().joined(separator: ", "))
+            target = String(format: "Will uninstall modules: %@.", moduleIds.sorted().joined(separator: ", "))
         case .package(let packageKey):
-            target = String(format: AppLocalized("将卸载包 %@ %@。"), packageKey.packageName, packageKey.packageVersion)
+            target = String(format: "Package %1$@ %2$@ will be uninstalled.", packageKey.packageName, packageKey.packageVersion)
         }
         let preferences = preservingUserPreferences
-            ? AppLocalized("用户配置将保留。")
-            : AppLocalized("将一并删除卸载材料中标记的用户配置。")
+            ? "User preferences will be preserved."
+            : "User preferences marked for removal in the uninstall data will also be deleted."
         return target + "\n" + preferences
     }
 
@@ -1737,14 +1717,12 @@ private struct InstalledProductUninstallSection: View {
 }
 
 private struct VersionDownloadButton: View {
-    @StorageValue(\.interfaceLanguage) private var interfaceLanguage
     let productId: String
     let version: String
     let onSelect: (String) -> Void
     let onCustomDownload: (String, Bool) -> Void
 
     var body: some View {
-        let _ = interfaceLanguage
         Button(action: {
             if isManifestInstallerProduct(productId) {
                 onSelect(version)
@@ -1752,7 +1730,7 @@ private struct VersionDownloadButton: View {
                 onCustomDownload(version, false)
             }
         }) {
-            Label(AppLocalized("下载"), systemImage: "arrow.down")
+            Label("Download", systemImage: "arrow.down")
                 .font(.system(size: 12, weight: .semibold))
                 .frame(width: VersionPickerConstants.downloadActionLabelWidth, height: 22)
         }
@@ -1763,20 +1741,18 @@ private struct VersionDownloadButton: View {
 }
 
 private struct DeltaUpdateButton: View {
-    @StorageValue(\.interfaceLanguage) private var interfaceLanguage
     let version: String
     let onDeltaUpdate: (String) -> Void
 
     var body: some View {
-        let _ = interfaceLanguage
         Button(action: { onDeltaUpdate(version) }) {
-            Label(AppLocalized("增量更新"), systemImage: "arrow.triangle.2.circlepath")
+            Label("Delta update", systemImage: "arrow.triangle.2.circlepath")
                 .font(.system(size: 12, weight: .medium))
                 .frame(width: VersionPickerConstants.downloadActionLabelWidth, height: 22)
         }
         .buttonStyle(.bordered)
         .controlSize(.regular)
-        .help(AppLocalized("基于已安装版本仅下载差异部分，节省下载流量"))
+        .help("Download only the differences from the installed version to save bandwidth")
     }
 }
 
@@ -1822,7 +1798,6 @@ struct VersionInfo: View {
 }
 
 private struct CatalogPlatformBadge: View {
-    @StorageValue(\.interfaceLanguage) private var interfaceLanguage
     let platform: String
     var unresolvedReason: String = ""
 
@@ -1832,10 +1807,10 @@ private struct CatalogPlatformBadge: View {
 
     private var title: String {
         switch normalizedPlatform {
-        case "macarm64": return AppLocalized("Apple Silicon")
-        case "macuniversal": return AppLocalized("通用")
-        case "osx10", "osx10-64": return AppLocalized("Intel")
-        case "": return AppLocalized("未解析")
+        case "macarm64": return "Apple Silicon"
+        case "macuniversal": return "General"
+        case "osx10", "osx10-64": return "Intel"
+        case "": return "Unresolved"
         default: return platform
         }
     }
@@ -1854,7 +1829,6 @@ private struct CatalogPlatformBadge: View {
     }
 
     var body: some View {
-        let _ = interfaceLanguage
         Text(title)
             .font(.system(size: 11, weight: .medium))
             .foregroundColor(tint)
@@ -1864,13 +1838,11 @@ private struct CatalogPlatformBadge: View {
 }
 
 private struct BuildGuidCopyButton: View {
-    @StorageValue(\.interfaceLanguage) private var interfaceLanguage
     let buildGuid: String
     @State private var isHovered = false
     @State private var copyFeedbackID: UUID?
 
     var body: some View {
-        let _ = interfaceLanguage
         Button(action: copyBuildGuid) {
             HStack(spacing: 8) {
                 Text("BuildGuid")
@@ -1883,7 +1855,7 @@ private struct BuildGuidCopyButton: View {
                     .truncationMode(.middle)
                     .frame(maxWidth: .infinity, alignment: .leading)
                 HStack(spacing: 4) {
-                    Text(AppLocalized("已复制"))
+                    Text("Copied")
                         .opacity(copyFeedbackID == nil ? 0 : 1)
                     Image(systemName: copyFeedbackID == nil ? "doc.on.doc" : "checkmark")
                         .frame(width: 12)
@@ -1902,8 +1874,8 @@ private struct BuildGuidCopyButton: View {
         }
         .buttonStyle(.plain)
         .onHover { isHovered = $0 }
-        .help(String(format: AppLocalized("复制 buildGuid: %@"), buildGuid))
-        .accessibilityLabel(AppLocalized("复制 buildGuid"))
+        .help(String(format: "Copy buildGuid: %1$@", buildGuid))
+        .accessibilityLabel("Copy buildGuid")
         .accessibilityValue(buildGuid)
         .task(id: copyFeedbackID) {
             guard let feedbackID = copyFeedbackID else { return }
@@ -1929,10 +1901,8 @@ private struct BuildGuidCopyButton: View {
 }
 
 struct GroupLatestBadge: View {
-    @StorageValue(\.interfaceLanguage) private var interfaceLanguage
     var body: some View {
-        let _ = interfaceLanguage
-        Text(AppLocalized("本代最新"))
+        Text("Latest in Major Version")
             .font(.system(size: 10, weight: .medium))
             .foregroundColor(.secondary)
             .fixedSize()
@@ -1940,10 +1910,8 @@ struct GroupLatestBadge: View {
 }
 
 struct OverallLatestBadge: View {
-    @StorageValue(\.interfaceLanguage) private var interfaceLanguage
     var body: some View {
-        let _ = interfaceLanguage
-        Text(AppLocalized("最新"))
+        Text("Latest")
             .font(.system(size: 10, weight: .semibold))
             .foregroundColor(.accentColor)
             .padding(.horizontal, 6)
@@ -1957,13 +1925,11 @@ struct OverallLatestBadge: View {
 }
 
 struct ExistingPathButton: View {
-    @StorageValue(\.interfaceLanguage) private var interfaceLanguage
     let isVisible: Bool
 
     var body: some View {
-        let _ = interfaceLanguage
         if isVisible {
-            Label(AppLocalized("已安装"), systemImage: "checkmark.circle")
+            Label("Installed", systemImage: "checkmark.circle")
                 .font(.system(size: 11))
                 .foregroundColor(.secondary)
         }
@@ -1971,13 +1937,11 @@ struct ExistingPathButton: View {
 }
 
 struct DownloadedPackageButton: View {
-    @StorageValue(\.interfaceLanguage) private var interfaceLanguage
     let isVisible: Bool
 
     var body: some View {
-        let _ = interfaceLanguage
         if isVisible {
-            Label(AppLocalized("已下载"), systemImage: "arrow.down.circle")
+            Label("Downloaded", systemImage: "arrow.down.circle")
                 .font(.system(size: 11))
                 .foregroundColor(.secondary)
         }
@@ -2120,12 +2084,10 @@ struct ModulesList: View {
 }
 
 private struct VersionPickerEmptyView: View {
-    @StorageValue(\.interfaceLanguage) private var interfaceLanguage
     let hint: String
     let onReset: (() -> Void)?
 
     var body: some View {
-        let _ = interfaceLanguage
         VStack(spacing: 14) {
             ZStack {
                 Circle()
@@ -2137,7 +2099,7 @@ private struct VersionPickerEmptyView: View {
             }
 
             VStack(spacing: 4) {
-                Text(AppLocalized("没有结果"))
+                Text("No results")
                     .font(.system(size: 14, weight: .semibold))
                 Text(hint)
                     .font(.system(size: 12))
@@ -2146,7 +2108,7 @@ private struct VersionPickerEmptyView: View {
             }
 
             if let onReset {
-                Button(AppLocalized("清除筛选"), action: onReset)
+                Button("Clear filters", action: onReset)
                     .buttonStyle(.bordered)
                     .controlSize(.small)
             }
@@ -2157,7 +2119,6 @@ private struct VersionPickerEmptyView: View {
 }
 
 private struct VersionListSummaryView: View {
-    @StorageValue(\.interfaceLanguage) private var interfaceLanguage
     let totalCount: Int
     let visibleCount: Int
     let isFiltered: Bool
@@ -2165,7 +2126,6 @@ private struct VersionListSummaryView: View {
     let onCollapseAll: () -> Void
 
     var body: some View {
-        let _ = interfaceLanguage
         HStack(spacing: 8) {
             Text(summaryText)
                 .font(.system(size: 11))
@@ -2174,7 +2134,7 @@ private struct VersionListSummaryView: View {
             Spacer()
 
             Button(action: onCollapseAll) {
-                Label(AppLocalized("全部收起"), systemImage: "chevron.up")
+                Label("Collapse All", systemImage: "chevron.up")
                     .font(.system(size: 11))
             }
             .buttonStyle(.plain)
@@ -2188,14 +2148,13 @@ private struct VersionListSummaryView: View {
 
     private var summaryText: String {
         if isFiltered {
-            return AppLocalized("Showing \(visibleCount) / \(totalCount) versions")
+            return "Showing \(visibleCount) / \(totalCount) versions"
         }
-        return AppLocalized("\(totalCount) versions total")
+        return "\(totalCount) versions total"
     }
 }
 
 private struct DuplicateTaskAlertView: View {
-    @StorageValue(\.interfaceLanguage) private var interfaceLanguage
     let productId: String
     let version: String
     let onCancel: () -> Void
@@ -2206,7 +2165,6 @@ private struct DuplicateTaskAlertView: View {
     }
 
     var body: some View {
-        let _ = interfaceLanguage
         VStack(spacing: 20) {
             ZStack {
                 if let iconImage = iconImage {
@@ -2230,7 +2188,7 @@ private struct DuplicateTaskAlertView: View {
                     .offset(x: 24, y: -24)
             }
 
-            Text(AppLocalized("下载任务已存在"))
+            Text("Download task already exists")
                 .font(.headline)
 
             VStack(spacing: 8) {

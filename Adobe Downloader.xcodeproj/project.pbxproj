@@ -74,11 +74,6 @@
 			path = "Adobe Downloader";
 			sourceTree = "<group>";
 		};
-		3CCC3B112CC67F7A006E22B4 /* Localizables */ = {
-			isa = PBXFileSystemSynchronizedRootGroup;
-			path = Localizables;
-			sourceTree = "<group>";
-		};
 /* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -105,7 +100,6 @@
 				3CCC3AE22CC67B8F006E22B4 /* Adobe Downloader */,
 				3C60E16E2CE3A6CB00600C07 /* AdobeDownloaderHelperTool */,
 				3CCC3AE12CC67B8F006E22B4 /* Products */,
-				3CCC3B112CC67F7A006E22B4 /* Localizables */,
 				3CDCE5C22F67CD300056E259 /* Frameworks */,
 			);
 			sourceTree = "<group>";
@@ -167,7 +161,6 @@
 			);
 			fileSystemSynchronizedGroups = (
 				3CCC3AE22CC67B8F006E22B4 /* Adobe Downloader */,
-				3CCC3B112CC67F7A006E22B4 /* Localizables */,
 			);
 			name = "Adobe Downloader";
 			packageProductDependencies = (
@@ -449,9 +442,8 @@
 				"CODE_SIGN_IDENTITY[sdk=macosx*]" = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 3.3.2;
+				CURRENT_PROJECT_VERSION = 3.3.3;
 				DEAD_CODE_STRIPPING = YES;
-				DEVELOPMENT_ASSET_PATHS = "\"Adobe Downloader/Preview Content\"";
 				DEVELOPMENT_TEAM = TG862GVKHK;
 				ENABLE_HARDENED_RUNTIME = NO;
 				ENABLE_PREVIEWS = YES;
@@ -473,7 +465,7 @@
 				);
 				LIBRARY_SEARCH_PATHS = "$(inherited)";
 				MACOSX_DEPLOYMENT_TARGET = 13.0;
-				MARKETING_VERSION = 3.3.2;
+				MARKETING_VERSION = 3.3.3;
 				OTHER_LDFLAGS = (
 					"$(inherited)",
 					"-lz",
@@ -497,9 +489,8 @@
 				"CODE_SIGN_IDENTITY[sdk=macosx*]" = "Apple Development";
 				CODE_SIGN_STYLE = Manual;
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 3.3.2;
+				CURRENT_PROJECT_VERSION = 3.3.3;
 				DEAD_CODE_STRIPPING = YES;
-				DEVELOPMENT_ASSET_PATHS = "\"Adobe Downloader/Preview Content\"";
 				DEVELOPMENT_TEAM = TG862GVKHK;
 				ENABLE_HARDENED_RUNTIME = NO;
 				ENABLE_PREVIEWS = YES;
@@ -521,7 +512,7 @@
 				);
 				LIBRARY_SEARCH_PATHS = "$(inherited)";
 				MACOSX_DEPLOYMENT_TARGET = 13.0;
-				MARKETING_VERSION = 3.3.2;
+				MARKETING_VERSION = 3.3.3;
 				OTHER_LDFLAGS = (
 					"$(inherited)",
 					"-lz",

@@ -1,10 +1,8 @@
 import SwiftUI
 
 struct FullRowDisclosureGroupStyle: DisclosureGroupStyle {
-    @StorageValue(\.interfaceLanguage) private var interfaceLanguage
 
     func makeBody(configuration: Configuration) -> some View {
-        let _ = interfaceLanguage
         return VStack(alignment: .leading, spacing: 0) {
             Button {
                 withAnimation(.easeInOut(duration: 0.2)) {
@@ -25,7 +23,7 @@ struct FullRowDisclosureGroupStyle: DisclosureGroupStyle {
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
-            .accessibilityValue(configuration.isExpanded ? AppLocalized("已展开") : AppLocalized("已收起"))
+            .accessibilityValue(configuration.isExpanded ? "Expanded" : "Collapsed")
 
             if configuration.isExpanded {
                 configuration.content

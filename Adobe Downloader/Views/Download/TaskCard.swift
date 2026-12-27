@@ -20,7 +20,6 @@ private func formatTaskDateLocal(_ date: Date) -> String {
 }
 
 struct TaskCard: View {
-    @StorageValue(\.interfaceLanguage) private var interfaceLanguage
     @ObservedObject var task: NewDownloadTask
     let onAction: (TaskAction) -> Void
 
@@ -37,7 +36,6 @@ struct TaskCard: View {
     }
 
     var body: some View {
-        let _ = interfaceLanguage
         VStack(alignment: .leading, spacing: 0) {
             CardHeaderView(
                 task: task,
@@ -118,8 +116,8 @@ struct TaskCard: View {
                 set: { if !$0 { confirmAction = nil } }
             )
         ) {
-            Button(AppLocalized("返回"), role: .cancel) { confirmAction = nil }
-            Button(AppLocalized("确认"), role: .destructive) {
+            Button("Return", role: .cancel) { confirmAction = nil }
+            Button("Confirm", role: .destructive) {
                 if let action = confirmAction {
                     onAction(action)
                     confirmAction = nil
@@ -128,8 +126,8 @@ struct TaskCard: View {
         } message: {
             Text(confirmAction?.confirmMessage(for: task.displayName) ?? "")
         }
-        .alert(AppLocalized("Helper 未连接"), isPresented: $showHelperAlert) {
-            Button(AppLocalized("确定")) { }
+        .alert("Helper not connected", isPresented: $showHelperAlert) {
+            Button("Confirm") { }
         } message: {
             Text(HelperManager.shared.status)
         }
@@ -174,11 +172,11 @@ struct TaskCard: View {
     }
 
     private var statusTitle: String {
-        if task.isValidatingDownload { return AppLocalized("正在校验下载文件") }
+        if task.isValidatingDownload { return "Verifying downloaded files" }
         switch task.status {
-        case .preparing: return AppLocalized("准备中")
-        case .paused: return AppLocalized("已暂停")
-        case .retrying: return AppLocalized("重试中")
+        case .preparing: return "Preparing"
+        case .paused: return "Paused"
+        case .retrying: return "Retrying"
         default: return task.status.compactDescription
         }
     }
@@ -297,10 +295,10 @@ struct TaskCard: View {
             HStack(spacing: 6) {
                 Image(systemName: "shippingbox")
                     .foregroundColor(.secondary)
-                Text(AppLocalized("包详情"))
+                Text("Package details")
                     .fontWeight(.medium)
                 Spacer()
-                Text(AppLocalized("Completed \(task.completedPackages) / \(task.totalPackages)"))
+                Text("Completed \(task.completedPackages) / \(task.totalPackages)")
                     .foregroundColor(.secondary)
                     .monospacedDigit()
                 Image(systemName: isExpanded ? "chevron.down" : "chevron.right")
@@ -313,27 +311,27 @@ struct TaskCard: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .accessibilityValue(isExpanded ? AppLocalized("已展开") : AppLocalized("已收起"))
+        .accessibilityValue(isExpanded ? "Expanded" : "Collapsed")
     }
 
     @ViewBuilder
     private var contextMenuItems: some View {
         Button(action: openInFinder) {
-            Label(AppLocalized("在 Finder 中显示"), systemImage: "folder")
+            Label("Show in Finder", systemImage: "folder")
         }
         Button(action: copyTaskInfo) {
-            Label(AppLocalized("复制任务信息"), systemImage: "doc.on.doc")
+            Label("Copy task information", systemImage: "doc.on.doc")
         }
         if case .completed = task.status {
             Button(action: openProduct) {
-                Label(AppLocalized("打开产品"), systemImage: "arrow.up.forward.app")
+                Label("Open product", systemImage: "arrow.up.forward.app")
             }
         }
         Divider()
         Button(role: .destructive, action: {
             confirmAction = .remove
         }) {
-            Label(AppLocalized("删除任务"), systemImage: "trash")
+            Label("Delete task", systemImage: "trash")
         }
     }
 
@@ -366,34 +364,34 @@ struct TaskCard: View {
     private func copyTaskInfo() {
         var lines: [String] = []
         lines.append("\(task.displayName) \(task.productVersion)")
-        lines.append(AppLocalized("Product: \(task.productId)"))
-        lines.append(AppLocalized("Platform: \(task.platform)"))
+        lines.append("Product: \(task.productId)")
+        lines.append("Platform: \(task.platform)")
         if !task.language.isEmpty {
-            lines.append(AppLocalized("Language: \(task.language)"))
+            lines.append("Language: \(task.language)")
         }
-        lines.append(AppLocalized("Path: \(task.directory.path)"))
-        lines.append(AppLocalized("Status: \(task.status.description)"))
-        lines.append(AppLocalized("Size: \(task.formattedTotalSize)"))
-        copyToPasteboard(lines.joined(separator: "\n"), toastText: AppLocalized("已复制任务信息"))
+        lines.append("Path: \(task.directory.path)")
+        lines.append("Status: \(task.status.description)")
+        lines.append("Size: \(task.formattedTotalSize)")
+        copyToPasteboard(lines.joined(separator: "\n"), toastText: "Task information copied")
     }
 
     private func copyFailureInfo(_ info: DownloadStatus.FailureInfo) {
         var lines: [String] = []
-        lines.append(AppLocalized("Product: \(task.displayName) \(task.productVersion)"))
+        lines.append("Product: \(task.displayName) \(task.productVersion)")
         lines.append("SAP: \(task.productId)")
-        lines.append(AppLocalized("Platform: \(task.platform)"))
+        lines.append("Platform: \(task.platform)")
         if !task.language.isEmpty {
-            lines.append(AppLocalized("Language: \(task.language)"))
+            lines.append("Language: \(task.language)")
         }
-        lines.append(AppLocalized("Path: \(task.directory.path)"))
-        lines.append(AppLocalized("Status: \(task.status.description)"))
-        lines.append(AppLocalized("Error: \(info.message)"))
+        lines.append("Path: \(task.directory.path)")
+        lines.append("Status: \(task.status.description)")
+        lines.append("Error: \(info.message)")
         if let error = info.error {
-            lines.append(AppLocalized("Error type: \(String(describing: type(of: error)))"))
-            lines.append(AppLocalized("Error details: \(error.localizedDescription)"))
+            lines.append("Error type: \(String(describing: type(of: error)))")
+            lines.append("Error details: \(error.localizedDescription)")
         }
-        lines.append(AppLocalized("Time: \(info.timestamp.formatted(Date.FormatStyle(date: .numeric, time: .standard, locale: AppInterfaceLanguage.current.locale)))"))
-        copyToPasteboard(lines.joined(separator: "\n"), toastText: AppLocalized("已复制错误信息"))
+        lines.append("Time: \(info.timestamp.formatted(Date.FormatStyle(date: .numeric, time: .standard, locale: Locale(identifier: "en"))))")
+        copyToPasteboard(lines.joined(separator: "\n"), toastText: "Error information copied")
     }
 
     private func copyToPasteboard(_ text: String, toastText: String) {
@@ -412,7 +410,6 @@ struct TaskCard: View {
 }
 
 private struct CardHeaderView<Badge: View, Actions: View>: View {
-    @StorageValue(\.interfaceLanguage) private var interfaceLanguage
     @ObservedObject var task: NewDownloadTask
     let iconImage: NSImage?
     let onOpenInFinder: () -> Void
@@ -426,7 +423,7 @@ private struct CardHeaderView<Badge: View, Actions: View>: View {
         case nil:
             switch task.platform {
             case "macarm64": return "Apple Silicon"
-            case "macuniversal": return AppLocalized("通用")
+            case "macuniversal": return "General"
             case "osx10", "osx10-64": return "Intel"
             default: return task.platform
             }
@@ -434,12 +431,11 @@ private struct CardHeaderView<Badge: View, Actions: View>: View {
     }
 
     private var languageName: String {
-        if task.language == "ALL" { return AppLocalized("全部语言") }
+        if task.language == "ALL" { return "All languages" }
         return AppStatics.supportedLanguages.first { $0.code == task.language }?.name ?? task.language
     }
 
     var body: some View {
-        let _ = interfaceLanguage
         VStack(alignment: .leading, spacing: 10) {
             HStack(spacing: 12) {
                 iconView
@@ -471,7 +467,7 @@ private struct CardHeaderView<Badge: View, Actions: View>: View {
                                 .help(task.language)
                         }
                         if task.isDeltaUpdate {
-                            Text(AppLocalized("增量包"))
+                            Text("Delta package")
                                 .fontWeight(.medium)
                                 .foregroundColor(.orange)
                                 .padding(.horizontal, 5)
@@ -506,7 +502,7 @@ private struct CardHeaderView<Badge: View, Actions: View>: View {
             }
             .buttonStyle(.plain)
             .help(task.directory.path)
-            .accessibilityLabel(AppLocalized("在 Finder 中显示"))
+            .accessibilityLabel("Show in Finder")
         }
     }
 
@@ -528,7 +524,6 @@ private struct CardHeaderView<Badge: View, Actions: View>: View {
 }
 
 private struct CardProgressView: View {
-    @StorageValue(\.interfaceLanguage) private var interfaceLanguage
     @ObservedObject var task: NewDownloadTask
     let tint: Color
 
@@ -547,7 +542,6 @@ private struct CardProgressView: View {
     }
 
     var body: some View {
-        let _ = interfaceLanguage
         VStack(alignment: .leading, spacing: 9) {
             HStack(alignment: .firstTextBaseline, spacing: 12) {
                 Text(task.hasUnknownDownloadSize ? "—" : "\(Int(clampedProgress * 100))%")
@@ -570,7 +564,7 @@ private struct CardProgressView: View {
                             .font(.system(size: 11))
                             .foregroundColor(.secondary)
                             .frame(minWidth: 62, alignment: .trailing)
-                            .help(AppLocalized("预计剩余下载时间（不含校验）"))
+                            .help("Estimated download time remaining (excluding verification)")
                     }
                 }
             }
@@ -581,8 +575,8 @@ private struct CardProgressView: View {
                 ProgressView()
                     .progressViewStyle(.linear)
                     .frame(height: 6)
-                    .accessibilityLabel(AppLocalized("下载进度"))
-                    .accessibilityValue(AppLocalized("未知"))
+                    .accessibilityLabel("Download progress")
+                    .accessibilityValue("Unknown")
             } else {
                 GeometryReader { geometry in
                     ZStack(alignment: .leading) {
@@ -595,12 +589,12 @@ private struct CardProgressView: View {
                     }
                 }
                 .frame(height: 6)
-                .accessibilityLabel(AppLocalized("下载进度"))
+                .accessibilityLabel("Download progress")
                 .accessibilityValue("\(Int(clampedProgress * 100))%")
             }
 
             if task.isValidatingDownload {
-                Label(AppLocalized("正在校验下载文件"), systemImage: "checkmark.shield")
+                Label("Verifying downloaded files", systemImage: "checkmark.shield")
                     .font(.system(size: 11))
                     .foregroundColor(.secondary)
             } else if case .preparing(let info) = task.status {
@@ -630,11 +624,9 @@ private struct CardProgressView: View {
 }
 
 private struct PausedInfoView: View {
-    @StorageValue(\.interfaceLanguage) private var interfaceLanguage
     let info: DownloadStatus.PauseInfo
 
     var body: some View {
-        let _ = interfaceLanguage
         HStack(spacing: 6) {
             Image(systemName: "pause.circle.fill")
                 .font(.system(size: 11))
@@ -645,12 +637,12 @@ private struct PausedInfoView: View {
             if !info.resumable {
                 Text("·")
                     .foregroundColor(.secondary.opacity(0.3))
-                Text(AppLocalized("不可恢复"))
+                Text("Unrecoverable")
                     .font(.system(size: 10))
                     .foregroundColor(.red.opacity(0.7))
             }
             Spacer()
-            Text(info.timestamp.formatted(Date.FormatStyle(date: .omitted, time: .shortened, locale: AppInterfaceLanguage.current.locale)))
+            Text(info.timestamp.formatted(Date.FormatStyle(date: .omitted, time: .shortened, locale: Locale(identifier: "en"))))
                 .font(.system(size: 10))
                 .foregroundColor(.secondary.opacity(0.7))
         }
@@ -658,13 +650,11 @@ private struct PausedInfoView: View {
 }
 
 private struct FailedInfoView: View {
-    @StorageValue(\.interfaceLanguage) private var interfaceLanguage
     let info: DownloadStatus.FailureInfo
     let progressAtFailure: Double
     let onCopyError: () -> Void
 
     var body: some View {
-        let _ = interfaceLanguage
         VStack(alignment: .leading, spacing: 6) {
             HStack(alignment: .top, spacing: 6) {
                 Image(systemName: "exclamationmark.triangle.fill")
@@ -679,27 +669,27 @@ private struct FailedInfoView: View {
             }
             HStack(spacing: 8) {
                 if progressAtFailure > 0 {
-                    Text(AppLocalized("Interrupted at \(Int(progressAtFailure * 100))%"))
+                    Text("Interrupted at \(Int(progressAtFailure * 100))%")
                         .foregroundColor(.secondary.opacity(0.8))
                 }
                 if info.recoverable {
                     Text("·").foregroundColor(.secondary.opacity(0.3))
-                    Text(AppLocalized("可重试"))
+                    Text("Retryable")
                         .foregroundColor(.blue.opacity(0.85))
                 } else {
                     Text("·").foregroundColor(.secondary.opacity(0.3))
-                    Text(AppLocalized("不可恢复"))
+                    Text("Unrecoverable")
                         .foregroundColor(.red.opacity(0.75))
                 }
                 Spacer()
                 Button(action: onCopyError) {
-                    Label(AppLocalized("复制错误"), systemImage: "doc.on.doc")
+                    Label("Copy error", systemImage: "doc.on.doc")
                         .font(.system(size: 10, weight: .semibold))
                 }
                 .buttonStyle(.borderless)
                 .foregroundColor(.red.opacity(0.85))
-                .help(AppLocalized("复制错误信息"))
-                Text(info.timestamp.formatted(Date.FormatStyle(date: .omitted, time: .shortened, locale: AppInterfaceLanguage.current.locale)))
+                .help("Copy error information")
+                Text(info.timestamp.formatted(Date.FormatStyle(date: .omitted, time: .shortened, locale: Locale(identifier: "en"))))
                     .foregroundColor(.secondary.opacity(0.7))
             }
             .font(.system(size: 10, weight: .medium))
@@ -716,13 +706,11 @@ private struct FailedInfoView: View {
 }
 
 private struct CompletedInfoView: View {
-    @StorageValue(\.interfaceLanguage) private var interfaceLanguage
     @ObservedObject var task: NewDownloadTask
     let info: DownloadStatus.CompletionInfo
     let onOpenInFinder: () -> Void
 
     var body: some View {
-        let _ = interfaceLanguage
         HStack(alignment: .center, spacing: 8) {
             Image(systemName: "checkmark.circle.fill")
                 .font(.system(size: 11))
@@ -734,7 +722,7 @@ private struct CompletedInfoView: View {
             if info.totalTime > 0 {
                 Text("·")
                     .foregroundColor(.secondary.opacity(0.3))
-                Text(String(format: AppLocalized("用时 %@"), formatDurationLocal(info.totalTime)))
+                Text(String(format: "Duration %1$@", formatDurationLocal(info.totalTime)))
                     .font(.system(size: 11))
                     .foregroundColor(.secondary)
             }
@@ -744,7 +732,7 @@ private struct CompletedInfoView: View {
                 HStack(spacing: 4) {
                     Image(systemName: "folder")
                         .font(.system(size: 10))
-                    Text(AppLocalized("打开目录"))
+                    Text("Open directory")
                         .font(.system(size: 11, weight: .medium))
                 }
             }
@@ -754,17 +742,15 @@ private struct CompletedInfoView: View {
 }
 
 private struct CompletedTimeInfoView: View {
-    @StorageValue(\.interfaceLanguage) private var interfaceLanguage
     @ObservedObject var task: NewDownloadTask
     let info: DownloadStatus.CompletionInfo
 
     var body: some View {
-        let _ = interfaceLanguage
         HStack(spacing: 8) {
-            Text(String(format: AppLocalized("创建于: %@"), formatTaskDateLocal(task.createAt)))
+            Text(String(format: "Created at: %@", formatTaskDateLocal(task.createAt)))
             Text("·")
                 .foregroundColor(.secondary.opacity(0.3))
-            Text(String(format: AppLocalized("完成于: %@"), formatTaskDateLocal(info.timestamp)))
+            Text(String(format: "Completed at: %@", formatTaskDateLocal(info.timestamp)))
         }
         .font(.system(size: 10, weight: .medium))
         .foregroundColor(.secondary.opacity(0.75))
@@ -772,7 +758,6 @@ private struct CompletedTimeInfoView: View {
 }
 
 private struct RetryingInfoView: View {
-    @StorageValue(\.interfaceLanguage) private var interfaceLanguage
     let info: DownloadStatus.RetryInfo
     @State private var now = Date()
     private let timer = Timer.publish(every: 1, on: .main, in: .common).autoconnect()
@@ -782,12 +767,11 @@ private struct RetryingInfoView: View {
     }
 
     var body: some View {
-        let _ = interfaceLanguage
         HStack(spacing: 6) {
             ProgressView()
                 .scaleEffect(0.6)
                 .frame(width: 14, height: 14)
-            Text(AppLocalized("Retry \(info.attempt)/\(info.maxAttempts)"))
+            Text("Retry \(info.attempt)/\(info.maxAttempts)")
                 .font(.system(size: 11, weight: .medium))
                 .foregroundColor(.yellow.opacity(0.95))
             if !info.reason.isEmpty {
@@ -802,7 +786,7 @@ private struct RetryingInfoView: View {
             if remainingSeconds > 0 {
                 Text("·")
                     .foregroundColor(.secondary.opacity(0.3))
-                Text(String(format: AppLocalized("%02d:%02d 后重试"), remainingSeconds / 60, remainingSeconds % 60))
+                Text(String(format: "Retry in %1$02d:%2$02d", remainingSeconds / 60, remainingSeconds % 60))
                     .font(.system(size: 11, weight: .medium))
                     .foregroundColor(.orange)
                     .monospacedDigit()

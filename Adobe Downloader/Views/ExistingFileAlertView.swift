@@ -1,7 +1,6 @@
 import SwiftUI
 
 struct ExistingFileAlertView: View {
-    @StorageValue(\.interfaceLanguage) private var interfaceLanguage
     let path: URL
     let onUseExisting: () -> Void
     let onRedownload: () -> Void
@@ -9,7 +8,6 @@ struct ExistingFileAlertView: View {
     let iconImage: NSImage?
 
     var body: some View {
-        let _ = interfaceLanguage
         VStack(spacing: 0) {
             VStack(spacing: 14) {
                 ZStack(alignment: .bottomTrailing) {

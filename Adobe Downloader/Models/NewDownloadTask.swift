@@ -94,7 +94,7 @@ class NewDownloadTask: Identifiable, ObservableObject, @unchecked Sendable  {
     }
 
     var formattedTotalSize: String {
-        hasUnknownDownloadSize ? AppLocalized("未知")
+        hasUnknownDownloadSize ? "Unknown"
             : ByteCountFormatter.string(fromByteCount: totalSize, countStyle: .file)
     }
 

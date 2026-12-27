@@ -251,7 +251,7 @@ final class AppCardViewModel: ObservableObject {
         return try await withCheckedThrowingContinuation { continuation in
             DispatchQueue.main.async {
                 let panel = NSOpenPanel()
-                panel.title = AppLocalized("选择保存位置")
+                panel.title = "Choose save location"
                 panel.canCreateDirectories = true
                 panel.canChooseDirectories = true
                 panel.canChooseFiles = false
@@ -345,7 +345,7 @@ final class AppCardViewModel: ObservableObject {
     func checkAndStartDownload(version: String, language: String) async {
         if isProductInstalled(version: version) {
             await MainActor.run {
-                errorMessage = AppLocalized("该产品版本已安装")
+                errorMessage = "This product version is already installed"
                 showError = true
             }
             return
@@ -780,12 +780,10 @@ struct SheetModifier: ViewModifier {
 }
 
 struct AlertModifier: ViewModifier {
-    @StorageValue(\.interfaceLanguage) private var interfaceLanguage
     @ObservedObject var viewModel: AppCardViewModel
     let confirmRedownload: Bool
 
     func body(content: Content) -> some View {
-        let _ = interfaceLanguage
         content
             .sheet(isPresented: $viewModel.showExistingFileAlert) {
                 if let path = viewModel.existingFilePath {

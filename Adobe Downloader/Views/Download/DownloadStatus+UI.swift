@@ -3,10 +3,10 @@ import SwiftUI
 extension DownloadStatus.PrepareInfo.PrepareStage {
     var title: String {
         switch self {
-        case .initializing:      return AppLocalized("初始化")
-        case .creatingInstaller: return AppLocalized("创建安装器")
-        case .signingApp:        return AppLocalized("签名应用")
-        case .fetchingInfo:      return AppLocalized("获取清单")
+        case .initializing:      return "Initializing"
+        case .creatingInstaller: return "Create installer"
+        case .signingApp:        return "Sign app"
+        case .fetchingInfo:      return "Fetch manifest"
         }
     }
 }
@@ -14,11 +14,11 @@ extension DownloadStatus.PrepareInfo.PrepareStage {
 extension DownloadStatus.PauseInfo.PauseReason {
     var localizedText: String {
         switch self {
-        case .userRequested: return AppLocalized("用户暂停")
-        case .networkIssue:  return AppLocalized("网络中断")
-        case .systemSleep:   return AppLocalized("系统休眠")
+        case .userRequested: return "Paused by user"
+        case .networkIssue:  return "Network outage"
+        case .systemSleep:   return "System sleep"
         case .other(let reason):
-            if reason.isEmpty { return AppLocalized("其他原因") }
+            if reason.isEmpty { return "Other reasons" }
             return reason
         }
     }
@@ -28,19 +28,19 @@ extension DownloadStatus {
     var compactDescription: String {
         switch self {
         case .waiting:
-            return AppLocalized("等待中")
+            return "Waiting"
         case .preparing(let info):
-            return AppLocalized("Preparing · \(info.stage.title)")
+            return "Preparing · \(info.stage.title)"
         case .downloading:
-            return AppLocalized("下载中")
+            return "Downloading"
         case .paused(let info):
             return info.reason.localizedText
         case .completed:
-            return AppLocalized("已完成")
+            return "Completed"
         case .failed:
-            return AppLocalized("失败")
+            return "Failed"
         case .retrying(let info):
-            return AppLocalized("Retry \(info.attempt)/\(info.maxAttempts)")
+            return "Retry \(info.attempt)/\(info.maxAttempts)"
         }
     }
 
@@ -110,28 +110,28 @@ enum TaskAction {
 
     var confirmTitle: String {
         switch self {
-        case .cancel: return AppLocalized("确认取消")
-        case .remove: return AppLocalized("确认删除")
+        case .cancel: return "Confirm Cancellation"
+        case .remove: return "Confirm Delete"
         default: return ""
         }
     }
 
     func confirmMessage(for taskName: String) -> String {
         switch self {
-        case .cancel: return AppLocalized("Are you sure you want to cancel the download for \(taskName)?")
-        case .remove: return AppLocalized("Are you sure you want to remove task \(taskName)?")
+        case .cancel: return "Are you sure you want to cancel the download for \(taskName)?"
+        case .remove: return "Are you sure you want to remove task \(taskName)?"
         default: return ""
         }
     }
 
     var buttonLabel: String {
         switch self {
-        case .pause:   return AppLocalized("暂停")
-        case .resume:  return AppLocalized("继续")
-        case .cancel:  return AppLocalized("取消")
-        case .retry:   return AppLocalized("重试")
-        case .remove:  return AppLocalized("移除")
-        case .install: return AppLocalized("安装")
+        case .pause:   return "Pause"
+        case .resume:  return "Continue"
+        case .cancel:  return "Cancel"
+        case .retry:   return "Retry"
+        case .remove:  return "Remove"
+        case .install: return "Install"
         }
     }
 
